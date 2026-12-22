@@ -41,6 +41,7 @@ Changes in Pleje arrive in Home Assistant right away through a live connection. 
 - Pleje 0.2 or newer. If you run it as an app, skip the rest and only confirm the discovered integration.
 - An API key for it, created in Pleje under **Einstellungen › Schlüssel** (settings, keys). Set **Darf** (may) to **alles** (everything, scope `haushalt`). With **nur lesen** (read only, scope `lesen`), every change ends in an error message.
 
+<!-- ha-marketplace:exclude-start -->
 ### Installation
 
 #### With the Marketplace
@@ -57,6 +58,7 @@ Or without the button:
 
 Copy `custom_components/pleje` into the folder `custom_components` of your Home Assistant configuration, and restart Home Assistant.
 
+<!-- ha-marketplace:exclude-end -->
 ### Setup
 
 Go to **Settings > Devices & services > Add integration**, and select **Pleje**. If you run Pleje as a Home Assistant app, it is discovered, and you only have to confirm it.
