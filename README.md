@@ -227,4 +227,4 @@ Passt mehr als eine Aufgabe, fragt er nach.
 
 ## License
 
-AGPL-3.0-or-later, see [LICENSE](LICENSE).
+AGPL-3.0-or-later, see [LICENSE](LICENSE). Parts of the app and the integration come from [styr-homeassistant](https://github.com/sty-re/styr-homeassistant), under the same license.
