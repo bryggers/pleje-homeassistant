@@ -1,0 +1,64 @@
+#!/command/with-contenv bashio
+# Copies the bundled custom_components/pleje integration into /config/custom_components/pleje
+# when missing or older than the bundled version.
+set -euo pipefail
+
+SRC_DIR="/usr/share/pleje/custom_components/pleje"
+CONFIG_DIR="/config"
+TARGET_BASE="${CONFIG_DIR}/custom_components"
+TARGET_DIR="${TARGET_BASE}/pleje"
+
+if [[ ! -f "${SRC_DIR}/manifest.json" ]]; then
+    bashio::log.warning "Bundled custom integration not found at ${SRC_DIR}; skipping installation."
+    exit 0
+fi
+
+if [[ ! -d "${CONFIG_DIR}" ]] || [[ ! -w "${CONFIG_DIR}" ]]; then
+    bashio::log.warning "Home Assistant config directory (${CONFIG_DIR}) is not writable; skipping integration installation."
+    exit 0
+fi
+
+bundled_version="$(jq -r '.version // "0.0.0"' "${SRC_DIR}/manifest.json")"
+
+if [[ ! -f "${TARGET_DIR}/manifest.json" ]]; then
+    mkdir -p "${TARGET_BASE}"
+    tmp_dir="${TARGET_BASE}/.pleje.install.$$"
+    rm -rf "${tmp_dir}"
+    cp -a "${SRC_DIR}" "${tmp_dir}"
+    rm -rf "${TARGET_DIR}"
+    mv "${tmp_dir}" "${TARGET_DIR}"
+    bashio::log.notice "Installed Pleje custom integration v${bundled_version} to ${TARGET_DIR}. Restart Home Assistant to load it for the first time."
+    exit 0
+fi
+
+installed_version="$(jq -r '.version // "0.0.0"' "${TARGET_DIR}/manifest.json")"
+
+# Returns 0 if bundled > installed, 1 otherwise.
+if node -e '
+const parse = (v) => String(v).trim().replace(/^v/, "").split("-")[0].split(".").map((n) => parseInt(n, 10) || 0);
+const a = parse(process.argv[1]);
+const b = parse(process.argv[2]);
+const len = Math.max(a.length, b.length);
+for (let i = 0; i < len; i++) {
+  const diff = (a[i] || 0) - (b[i] || 0);
+  if (diff !== 0) process.exit(diff > 0 ? 0 : 1);
+}
+process.exit(1);
+' "${bundled_version}" "${installed_version}"; then
+    tmp_dir="${TARGET_BASE}/.pleje.install.$$"
+    old_dir="${TARGET_BASE}/.pleje.old.$$"
+    rm -rf "${tmp_dir}" "${old_dir}"
+    cp -a "${SRC_DIR}" "${tmp_dir}"
+    mv "${TARGET_DIR}" "${old_dir}"
+    if mv "${tmp_dir}" "${TARGET_DIR}"; then
+        rm -rf "${old_dir}"
+    else
+        mv "${old_dir}" "${TARGET_DIR}"
+        rm -rf "${tmp_dir}"
+        bashio::log.error "Failed to swap updated Pleje custom integration into ${TARGET_DIR}."
+        exit 1
+    fi
+    bashio::log.notice "Updated Pleje custom integration from v${installed_version} to v${bundled_version} in ${TARGET_DIR}. Restart Home Assistant to apply the update."
+else
+    bashio::log.info "Pleje custom integration v${installed_version} is already up to date (bundled: v${bundled_version})."
+fi

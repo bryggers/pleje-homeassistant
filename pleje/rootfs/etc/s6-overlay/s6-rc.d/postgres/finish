@@ -1,0 +1,8 @@
+#!/command/with-contenv bashio
+declare exit_code="${1:-0}"
+declare signal="${2:-0}"
+
+if [[ "${exit_code}" -ne 0 ]] && [[ "${exit_code}" -ne 256 ]]; then
+    bashio::log.error "PostgreSQL exited unexpectedly (code=${exit_code}, signal=${signal}); halting container."
+    exec /run/s6/basedir/bin/halt
+fi

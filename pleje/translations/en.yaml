@@ -1,0 +1,57 @@
+configuration:
+  household_name:
+    name: Household name
+    description: Optional household name reported via /api/v1/info and displayed by the Home Assistant integration.
+  ha_ingress_registration:
+    name: Accounts from Home Assistant
+    description: >-
+      Who may open Pleje in the sidebar. "all" (default): everyone with an account in Home Assistant.
+      "invited": only the first person, everyone else needs an invitation.
+  local_accounts:
+    name: Local username/password accounts
+    description: >-
+      Enable or disable local username/password sign-in (used for direct access outside Ingress).
+      "auto" enables local accounts unless OIDC is configured.
+  origin:
+    name: Public origin URL (optional)
+    description: >-
+      Public URL for direct access (for example https://pleje.example.com). Also used for shareable invite links and works alongside Home Assistant Ingress.
+  vapid_subject:
+    name: Web Push contact (VAPID subject)
+    description: Optional contact URI for Web Push (for example mailto:admin@example.com or an https:// URL). Defaults to your HTTPS origin or https://github.com/bryggers/pleje.
+  oidc_issuer:
+    name: OIDC issuer URL
+    description: Base URL of your OpenID Connect provider serving /.well-known/openid-configuration. Requires OIDC client ID.
+  oidc_client_id:
+    name: OIDC client ID
+    description: Client ID registered for Pleje at your OpenID Connect provider. Requires OIDC issuer URL.
+  oidc_client_secret:
+    name: OIDC client secret
+    description: Client secret for confidential OIDC clients. Leave empty for a public PKCE-only client.
+  oidc_name:
+    name: OIDC button label
+    description: Label shown on the "Sign in with ..." button (default is SSO).
+  oidc_scopes:
+    name: OIDC scopes
+    description: Space-separated OIDC scopes (must include openid). Leave empty for "openid profile email" plus offline_access when offered.
+  oidc_registration:
+    name: OIDC account creation
+    description: >-
+      Controls who may create a new Pleje account via OIDC: "invited" (default) requires an invitation or matching group/email;
+      "all" allows any user accepted by the provider.
+  oidc_groups:
+    name: OIDC allowed groups
+    description: Comma-separated list of values from the OIDC groups claim allowed to create new accounts.
+  oidc_emails:
+    name: OIDC allowed emails or domains
+    description: Comma-separated list of email addresses or domains (for example @example.com) allowed to create new accounts.
+  install_integration:
+    name: Auto-install Pleje custom integration
+    description: >-
+      Automatically copy the bundled custom_components/pleje integration into /config/custom_components/pleje when missing or older.
+      Restart Home Assistant once after the first installation or an update. Disable if you install the integration via HACS.
+  log_level:
+    name: Log level
+    description: Controls the verbosity of the app startup and service logs.
+network:
+  3000/tcp: Direct web access (optional, required for iPhone home-screen PWA and Web Push behind HTTPS)

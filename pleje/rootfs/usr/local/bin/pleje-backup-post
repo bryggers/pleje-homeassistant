@@ -1,0 +1,11 @@
+#!/command/with-contenv bashio
+# Post-backup hook executed by Home Assistant Supervisor after a hot backup completes.
+# Removes the temporary dump file so it does not consume extra disk space or trigger restore on restart.
+set -euo pipefail
+
+# shellcheck source=/dev/null
+source /usr/local/lib/pleje/common.sh
+pleje_set_log_level
+
+rm -f /data/backup/pleje.dump /data/backup/pleje.dump.time /data/backup/pleje.dump.tmp /data/backup/pleje.dump.unused
+bashio::log.info "Cleaned up temporary PostgreSQL backup dump."

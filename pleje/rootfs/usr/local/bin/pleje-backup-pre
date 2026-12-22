@@ -1,0 +1,42 @@
+#!/command/with-contenv bashio
+# Pre-backup hook executed by Home Assistant Supervisor before a hot backup.
+# Produces a transactionally consistent PostgreSQL 18 custom-format dump in /data/backup/pleje.dump.
+set -euo pipefail
+
+# shellcheck source=/dev/null
+source /usr/local/lib/pleje/common.sh
+pleje_set_log_level
+
+BACKUP_DIR="/data/backup"
+DUMP_FILE="${BACKUP_DIR}/pleje.dump"
+TMP_FILE="${DUMP_FILE}.tmp"
+
+mkdir -p "${BACKUP_DIR}"
+chown postgres:postgres "${BACKUP_DIR}"
+chmod 0750 "${BACKUP_DIR}"
+
+if ! su-exec postgres pg_isready -q -h /run/postgresql -U postgres -d pleje; then
+    bashio::log.error "PostgreSQL is not ready; cannot create consistent backup dump."
+    exit 1
+fi
+
+bashio::log.info "Creating consistent PostgreSQL dump for Home Assistant hot backup..."
+rm -f "${TMP_FILE}" "${DUMP_FILE}"
+# Tells the next start how old the dump is, whatever the time zone.
+date +%s > "${DUMP_FILE}.time"
+
+su-exec postgres pg_dump \
+    --format=custom \
+    --compress=6 \
+    --no-owner \
+    --no-privileges \
+    -h /run/postgresql \
+    -U postgres \
+    -d pleje \
+    --file="${TMP_FILE}"
+
+mv -f "${TMP_FILE}" "${DUMP_FILE}"
+chmod 0640 "${DUMP_FILE}"
+sync "${DUMP_FILE}"
+
+bashio::log.info "PostgreSQL backup dump ready at ${DUMP_FILE}."

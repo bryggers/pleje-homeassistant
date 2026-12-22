@@ -1,0 +1,259 @@
+complete_task:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    task_id:
+      required: false
+      example: 9
+      selector:
+        number:
+          min: 1
+          mode: box
+    title:
+      required: false
+      example: "Filter tauschen"
+      selector:
+        text:
+    device:
+      required: false
+      example: "Lüftung"
+      selector:
+        text:
+    date:
+      required: false
+      example: "2026-12-22"
+      selector:
+        date:
+    note:
+      required: false
+      example: "Klasse F7 genommen"
+      selector:
+        text:
+    cost:
+      required: false
+      example: 38.9
+      selector:
+        number:
+          min: 0
+          step: 0.01
+          mode: box
+          unit_of_measurement: "€"
+    deduct_material:
+      required: false
+      default: true
+      selector:
+        boolean:
+
+undo_completion:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    completion_id:
+      required: true
+      example: 7
+      selector:
+        number:
+          min: 1
+          mode: box
+
+snooze_task:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    task_id:
+      required: false
+      example: 9
+      selector:
+        number:
+          min: 1
+          mode: box
+    title:
+      required: false
+      example: "Filter tauschen"
+      selector:
+        text:
+    device:
+      required: false
+      example: "Lüftung"
+      selector:
+        text:
+    until:
+      required: false
+      example: "2026-12-30"
+      selector:
+        date:
+
+skip_task:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    task_id:
+      required: false
+      example: 9
+      selector:
+        number:
+          min: 1
+          mode: box
+    title:
+      required: false
+      example: "Filter tauschen"
+      selector:
+        text:
+    device:
+      required: false
+      example: "Lüftung"
+      selector:
+        text:
+
+battery_replaced:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    battery_id:
+      required: false
+      selector:
+        text:
+    name:
+      required: false
+      example: "Fenster Bad"
+      selector:
+        text:
+    date:
+      required: false
+      example: "2026-12-22"
+      selector:
+        date:
+
+set_material_stock:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    material_id:
+      required: false
+      example: 1
+      selector:
+        number:
+          min: 1
+          mode: box
+    name:
+      required: false
+      example: "Filterset"
+      selector:
+        text:
+    stock:
+      required: true
+      example: 3
+      selector:
+        number:
+          min: 0
+          mode: box
+
+order_material:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    material_id:
+      required: false
+      example: 1
+      selector:
+        number:
+          min: 1
+          mode: box
+    name:
+      required: false
+      example: "Filterset"
+      selector:
+        text:
+    quantity:
+      required: false
+      default: 1
+      example: 1
+      selector:
+        number:
+          min: 1
+          mode: box
+
+order_arrived:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    order_id:
+      required: false
+      example: 4
+      selector:
+        number:
+          min: 1
+          mode: box
+    material_id:
+      required: false
+      example: 1
+      selector:
+        number:
+          min: 1
+          mode: box
+    name:
+      required: false
+      example: "Filterset"
+      selector:
+        text:
+
+get_tasks:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+    status:
+      required: false
+      example: ["ueberfaellig", "woche"]
+      selector:
+        select:
+          multiple: true
+          options:
+            - ueberfaellig
+            - woche
+            - bald
+            - spaeter
+            - unbekannt
+          translation_key: task_status
+
+get_batteries:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje
+
+get_material:
+  fields:
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: pleje

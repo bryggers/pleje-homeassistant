@@ -1,0 +1,547 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Pleje",
+        "description": "Enter the address of your Pleje server and an API key. Create the key in Pleje under Einstellungen › Schlüssel (settings, keys), with the scope \"haushalt\".",
+        "data": {
+          "url": "URL",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "url": "Address at which Home Assistant reaches Pleje, for example {example_url}",
+          "api_key": "Starts with pleje_. A key with the scope \"lesen\" only allows Home Assistant to read."
+        }
+      },
+      "hassio_confirm": {
+        "title": "Pleje app found",
+        "description": "Do you want to set up {name} at {url}?"
+      },
+      "connect": {
+        "title": "Connect Pleje",
+        "description": "Pleje works better with a few connections. Untick whatever you do not want. You can make up for it later in the options.",
+        "data": {
+          "connect_home_assistant": "Pleje may read meter values, batteries, and the weather from Home Assistant",
+          "home_assistant_url": "Address of this Home Assistant",
+          "connect_styr": "Connect Pleje and Styr with each other",
+          "styr_entry": "Styr household"
+        },
+        "data_description": {
+          "connect_home_assistant": "Creates a user \"Pleje\" without administrator rights. It is removed together with this integration.",
+          "home_assistant_url": "Pleje has to reach Home Assistant at this address.",
+          "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list.",
+          "styr_entry": "The household whose stock and shopping list Pleje should use."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Pleje again",
+        "description": "Pleje at {url} rejected the API key. Create a new one in Pleje under Einstellungen › Schlüssel (settings, keys) and enter it here.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "Starts with pleje_ and should have the scope \"haushalt\"."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection to Pleje",
+        "description": "Update the address or the API key of your Pleje server.",
+        "data": {
+          "url": "URL",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "url": "Address at which Home Assistant reaches Pleje, for example {example_url}",
+          "api_key": "Starts with pleje_. A key with the scope \"lesen\" only allows Home Assistant to read."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Pleje does not answer. Check the address and the network.",
+      "invalid_auth": "Pleje rejected the API key.",
+      "insufficient_scope": "This API key may only read. Use a key with the scope \"haushalt\".",
+      "invalid_url": "Enter a complete address that starts with http:// or https://.",
+      "not_pleje": "There is no Pleje at this address, or it is too old for this integration.",
+      "unknown": "Unexpected error. The log has the details.",
+      "connect_not_allowed": "This API key may only read, so it cannot connect anything. Untick the box to skip this, or start over with a key that has the scope \"haushalt\".",
+      "home_assistant_not_found": "Pleje did not reach Home Assistant at this address. Change it, or untick the box to skip this.",
+      "home_assistant_conflict": "Pleje is already connected to another Home Assistant. Disconnect it in Pleje first, or untick the box to skip this.",
+      "home_assistant_failed": "Pleje did not accept the connection to Home Assistant. Untick the box to skip this.",
+      "styr_not_found": "Pleje did not reach Styr at the address Home Assistant uses. Untick the box to skip this, and connect them in Pleje instead.",
+      "styr_conflict": "Pleje is already connected to another Styr. Disconnect it in Pleje first, or untick the box to skip this.",
+      "styr_failed": "Pleje did not accept the connection to Styr. Untick the box to skip this."
+    },
+    "abort": {
+      "already_configured": "This Pleje server is already set up.",
+      "cannot_connect": "The Pleje app that was found does not answer.",
+      "invalid_auth": "The Pleje app that was found sent an invalid API key.",
+      "insufficient_scope": "The Pleje app that was found sent an API key without the necessary rights.",
+      "not_pleje": "The app that was found is not Pleje, or it is too old for this integration.",
+      "unknown": "Unexpected error. The log has the details.",
+      "reauth_successful": "Pleje accepted the new API key.",
+      "reconfigure_successful": "The connection to Pleje has been changed.",
+      "wrong_instance": "There is a different Pleje at this address. Add it as a new entry instead."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pleje options",
+        "menu_options": {
+          "settings": "Settings",
+          "connect": "Connect Pleje with Home Assistant and Styr"
+        }
+      },
+      "settings": {
+        "title": "Pleje settings",
+        "data": {
+          "todo_horizon": "Tasks on the to-do list",
+          "calendar_days": "Calendar preview (days)",
+          "polling_interval": "Update interval without live connection (seconds)"
+        },
+        "data_description": {
+          "todo_horizon": "Due means overdue or within seven days, soon means within 30 days.",
+          "calendar_days": "How far ahead the calendar entity looks for its next event. The calendar itself always shows every date.",
+          "polling_interval": "Pleje reports changes right away. This interval only counts while the live connection is down."
+        }
+      },
+      "connect": {
+        "title": "Connect Pleje",
+        "description": "Untick whatever you do not want.",
+        "data": {
+          "connect_home_assistant": "Pleje may read meter values, batteries, and the weather from Home Assistant",
+          "home_assistant_url": "Address of this Home Assistant",
+          "connect_styr": "Connect Pleje and Styr with each other",
+          "styr_entry": "Styr household"
+        },
+        "data_description": {
+          "connect_home_assistant": "Creates a user \"Pleje\" without administrator rights. It is removed together with this integration.",
+          "home_assistant_url": "Pleje has to reach Home Assistant at this address.",
+          "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list.",
+          "styr_entry": "The household whose stock and shopping list Pleje should use."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Pleje does not answer. Check the address and the network.",
+      "invalid_auth": "Pleje rejected the API key.",
+      "invalid_url": "Enter a complete address that starts with http:// or https://.",
+      "connect_not_allowed": "This API key may only read, so it cannot connect anything. Untick the box to skip this, or start over with a key that has the scope \"haushalt\".",
+      "home_assistant_not_found": "Pleje did not reach Home Assistant at this address. Change it, or untick the box to skip this.",
+      "home_assistant_conflict": "Pleje is already connected to another Home Assistant. Disconnect it in Pleje first, or untick the box to skip this.",
+      "home_assistant_failed": "Pleje did not accept the connection to Home Assistant. Untick the box to skip this.",
+      "styr_not_found": "Pleje did not reach Styr at the address Home Assistant uses. Untick the box to skip this, and connect them in Pleje instead.",
+      "styr_conflict": "Pleje is already connected to another Styr. Disconnect it in Pleje first, or untick the box to skip this.",
+      "styr_failed": "Pleje did not accept the connection to Styr. Untick the box to skip this."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "overdue": {
+        "name": "Task overdue"
+      },
+      "important_overdue": {
+        "name": "Important task overdue"
+      },
+      "sse_connected": {
+        "name": "Live connection"
+      }
+    },
+    "button": {
+      "batteries_to_shopping_list": {
+        "name": "Put missing batteries on the shopping list"
+      }
+    },
+    "calendar": {
+      "maintenance": {
+        "name": "Maintenance"
+      }
+    },
+    "event": {
+      "task_due": {
+        "name": "Task due",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "due": "Due",
+              "overdue": "Overdue"
+            }
+          }
+        }
+      },
+      "task_completed": {
+        "name": "Task completed",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "manual": "Checked off",
+              "detected": "Detected by Home Assistant",
+              "skipped": "Skipped"
+            }
+          }
+        }
+      },
+      "battery_replaced": {
+        "name": "Battery replaced",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "manual": "Entered by hand",
+              "detected": "Detected by Home Assistant"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "due_tasks": {
+        "name": "Due tasks"
+      },
+      "overdue_tasks": {
+        "name": "Overdue tasks"
+      },
+      "upcoming_tasks": {
+        "name": "Upcoming tasks"
+      },
+      "next_task": {
+        "name": "Next task",
+        "state_attributes": {
+          "task_id": {
+            "name": "Task ID"
+          },
+          "device": {
+            "name": "Device"
+          },
+          "room": {
+            "name": "Room"
+          },
+          "due_date": {
+            "name": "Due date"
+          },
+          "days_left": {
+            "name": "Days left"
+          }
+        }
+      },
+      "batteries_empty": {
+        "name": "Empty batteries"
+      },
+      "batteries_low": {
+        "name": "Batteries running low"
+      },
+      "batteries_silent": {
+        "name": "Batteries without a sign of life"
+      },
+      "material_to_order": {
+        "name": "Material to order"
+      }
+    },
+    "todo": {
+      "tasks": {
+        "name": "Tasks"
+      }
+    }
+  },
+  "selector": {
+    "todo_horizon": {
+      "options": {
+        "due": "Only what is due",
+        "due_and_soon": "What is due and what is coming up soon"
+      }
+    },
+    "task_status": {
+      "options": {
+        "ueberfaellig": "Overdue",
+        "woche": "Due within seven days",
+        "bald": "Due within 30 days",
+        "spaeter": "Later",
+        "unbekannt": "Unknown, no value from Home Assistant"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Complete task",
+      "description": "Checks off a maintenance task in Pleje.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "task_id": {
+          "name": "Task ID",
+          "description": "Number of the task, for example from \"Get tasks\". Use this or the title."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Exact title of the task. Use this or the task ID."
+        },
+        "device": {
+          "name": "Device",
+          "description": "Name of the device in Pleje, if several tasks have the same title."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Day the task was done. Today if left empty, never in the future."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Note for the history of the device."
+        },
+        "cost": {
+          "name": "Cost",
+          "description": "What it cost, in euros."
+        },
+        "deduct_material": {
+          "name": "Deduct material",
+          "description": "Take the material of the task out of stock."
+        }
+      }
+    },
+    "undo_completion": {
+      "name": "Undo completion",
+      "description": "Takes back that a task was completed or skipped.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "completion_id": {
+          "name": "Completion ID",
+          "description": "The \"erledigt_id\" from the response of \"Complete task\" or \"Skip task\"."
+        }
+      }
+    },
+    "snooze_task": {
+      "name": "Postpone task",
+      "description": "Moves the due date of a task once, or cancels that again.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "task_id": {
+          "name": "Task ID",
+          "description": "Number of the task, for example from \"Get tasks\". Use this or the title."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Exact title of the task. Use this or the task ID."
+        },
+        "device": {
+          "name": "Device",
+          "description": "Name of the device in Pleje, if several tasks have the same title."
+        },
+        "until": {
+          "name": "Until",
+          "description": "New due date. If left empty, the task goes back to its original date."
+        }
+      }
+    },
+    "skip_task": {
+      "name": "Skip task",
+      "description": "Skips a task once, it is due again after its usual interval.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "task_id": {
+          "name": "Task ID",
+          "description": "Number of the task, for example from \"Get tasks\". Use this or the title."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Exact title of the task. Use this or the task ID."
+        },
+        "device": {
+          "name": "Device",
+          "description": "Name of the device in Pleje, if several tasks have the same title."
+        }
+      }
+    },
+    "battery_replaced": {
+      "name": "Battery replaced",
+      "description": "Records that a battery was replaced.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "battery_id": {
+          "name": "Battery ID",
+          "description": "The \"id\" from \"Get batteries\". Use this or the name."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Exact name of the battery in Pleje. Use this or the battery ID."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Day the battery was replaced. Today if left empty."
+        }
+      }
+    },
+    "set_material_stock": {
+      "name": "Set material stock",
+      "description": "Records how much of a material is there.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "material_id": {
+          "name": "Material ID",
+          "description": "The \"id\" from \"Get material\". Use this or the name."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Exact name of the material in Pleje. Use this or the material ID."
+        },
+        "stock": {
+          "name": "Stock",
+          "description": "The number that was counted."
+        }
+      }
+    },
+    "order_material": {
+      "name": "Order material",
+      "description": "Records that material was ordered. Pleje itself does not order anything.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "material_id": {
+          "name": "Material ID",
+          "description": "The \"id\" from \"Get material\". Use this or the name."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Exact name of the material in Pleje. Use this or the material ID."
+        },
+        "quantity": {
+          "name": "Quantity",
+          "description": "How much was ordered."
+        }
+      }
+    },
+    "order_arrived": {
+      "name": "Order arrived",
+      "description": "Adds ordered material to the stock.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "order_id": {
+          "name": "Order ID",
+          "description": "The \"bestellung_id\" from \"Order material\". Use this, the material ID, or the name."
+        },
+        "material_id": {
+          "name": "Material ID",
+          "description": "The \"id\" from \"Get material\", if only one order of it is on its way."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Exact name of the material, if only one order of it is on its way."
+        }
+      }
+    },
+    "get_tasks": {
+      "name": "Get tasks",
+      "description": "Returns the maintenance tasks, the most urgent one first.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Return only tasks in these states. All tasks if left empty."
+        }
+      }
+    },
+    "get_batteries": {
+      "name": "Get batteries",
+      "description": "Returns all batteries and the cells that are missing.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        }
+      }
+    },
+    "get_material": {
+      "name": "Get material",
+      "description": "Returns all material with stock and open orders, missing material first.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje server",
+          "description": "Only necessary if more than one Pleje is set up."
+        }
+      }
+    }
+  },
+  "issues": {
+    "auth_failed": {
+      "title": "{name} rejected the API key",
+      "description": "Pleje at {url} no longer accepts the API key. Create a new one in Pleje under Einstellungen › Schlüssel (settings, keys), and enter it under Settings > Devices & services > Pleje."
+    },
+    "auth_failed_scope": {
+      "title": "The API key of {name} lacks rights",
+      "description": "The API key for Pleje at {url} does not have the necessary scope. Create one with the scope \"haushalt\" in Pleje under Einstellungen › Schlüssel (settings, keys), and enter it under Settings > Devices & services > Pleje."
+    },
+    "instance_unreachable": {
+      "title": "{name} cannot be reached",
+      "description": "Home Assistant has tried several times to reach Pleje at {url}. Check whether Pleje is running, and whether the address is still right. You can change it under Settings > Devices & services > Pleje > Reconfigure."
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Pleje rejected the API key."
+    },
+    "insufficient_scope": {
+      "message": "The API key for Pleje may only read. Create one with the scope \"haushalt\" and enter it through Reconfigure."
+    },
+    "cannot_connect": {
+      "message": "Pleje does not answer."
+    },
+    "api_error": {
+      "message": "Pleje reports: {error}"
+    },
+    "item_not_found": {
+      "message": "This task is no longer on the list."
+    },
+    "item_not_editable": {
+      "message": "Tasks can only be checked off and postponed here. Everything else is changed in Pleje."
+    },
+    "entry_not_found": {
+      "message": "There is no such Pleje entry."
+    },
+    "entry_not_loaded": {
+      "message": "Pleje is not set up, or not connected right now."
+    },
+    "entry_id_required": {
+      "message": "More than one Pleje is set up. Say which one with entry_id."
+    },
+    "task_missing": {
+      "message": "Say which task with task_id or title."
+    },
+    "battery_missing": {
+      "message": "Say which battery with battery_id or name."
+    },
+    "material_missing": {
+      "message": "Say which material with material_id or name."
+    },
+    "name_not_found": {
+      "message": "Pleje has nothing called \"{name}\"."
+    },
+    "name_ambiguous": {
+      "message": "\"{name}\" is ambiguous in Pleje: {matches}."
+    },
+    "nothing_ordered": {
+      "message": "No order of \"{name}\" is on its way."
+    }
+  }
+}

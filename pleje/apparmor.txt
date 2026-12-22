@@ -1,0 +1,73 @@
+#include <tunables/global>
+
+profile pleje flags=(attach_disconnected, mediate_deleted) {
+  #include <abstractions/base>
+
+  # Capabilities needed by s6-overlay, privilege dropping (postgres/pleje), and data setup
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setuid,
+
+  # Process signaling within the container
+  signal (send, receive) set=(alrm, chld, cont, hup, int, kill, pipe, quit, term, usr1, usr2),
+
+  # Networking (local Postgres, Pleje HTTP, Supervisor API, OIDC, Styr, Vink, Web Push)
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network unix stream,
+  network unix dgram,
+  network netlink raw,
+
+  # S6-Overlay v3 and system binaries (scripts require read + inherit-exec: rix)
+  /init rix,
+  /bin/** rix,
+  /sbin/** rix,
+  /usr/bin/** rix,
+  /usr/sbin/** rix,
+  /usr/libexec/** rix,
+  /usr/local/bin/** rix,
+  /package/** rix,
+  /command/** rix,
+  /run/{s6,s6-rc*,service}/** rix,
+  /run/{,**} rwk,
+  /var/run/{,**} rwk,
+  /etc/s6-overlay/** rwix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+
+  # Runtime devices, shared memory (PostgreSQL), and temporary files
+  /dev/tty rw,
+  /dev/shm/{,**} mrwk,
+  /tmp/{,**} rwk,
+
+  # System libraries, bashio, PostgreSQL 18, config, and proc/sys reads
+  /etc/{,**} r,
+  /usr/share/{,**} r,
+  /usr/local/lib/{,**} r,
+  /usr/lib/{,**} mr,
+  /usr/lib/bashio/{,**} rix,
+  /usr/lib/postgresql18/bin/** rix,
+  /usr/lib/postgresql18/{,**} mr,
+  /proc/{,**} r,
+  /sys/devices/system/cpu/{,**} r,
+  /sys/fs/cgroup/{,**} r,
+
+  # Pleje application files (mr for native Node addons such as sharp/libvips)
+  /app/{,**} mr,
+
+  # Persistent app data (PostgreSQL cluster, secrets, backup dumps, options.json)
+  /data/{,**} rwk,
+
+  # Home Assistant config directory: only the bundled integration, nothing else in there
+  /config/ r,
+  /config/custom_components/ rw,
+  /config/custom_components/pleje/{,**} rwk,
+  /config/custom_components/.pleje.{install,old}.*/{,**} rwk,
+}

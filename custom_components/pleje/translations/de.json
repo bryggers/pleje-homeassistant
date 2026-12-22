@@ -1,0 +1,547 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Pleje verbinden",
+        "description": "Gib die Adresse deines Pleje-Servers und einen Schlüssel ein. Den Schlüssel legst du in Pleje unter Einstellungen › Schlüssel an, mit dem Bereich „haushalt“.",
+        "data": {
+          "url": "Adresse (URL)",
+          "api_key": "Schlüssel"
+        },
+        "data_description": {
+          "url": "Adresse, unter der Home Assistant Pleje erreicht, zum Beispiel {example_url}",
+          "api_key": "Beginnt mit pleje_. Mit einem Schlüssel für den Bereich „lesen“ kann Home Assistant nur lesen."
+        }
+      },
+      "hassio_confirm": {
+        "title": "Pleje-App gefunden",
+        "description": "Möchtest du {name} unter {url} einrichten?"
+      },
+      "connect": {
+        "title": "Pleje verbinden",
+        "description": "Mit ein paar Verbindungen kann Pleje mehr. Nimm das Häkchen weg, wo du etwas nicht möchtest. In den Optionen lässt sich das später nachholen.",
+        "data": {
+          "connect_home_assistant": "Pleje darf Zählerstände, Batterien und Wetter aus Home Assistant lesen",
+          "home_assistant_url": "Adresse dieses Home Assistant",
+          "connect_styr": "Pleje und Styr miteinander verbinden",
+          "styr_entry": "Haushalt in Styr"
+        },
+        "data_description": {
+          "connect_home_assistant": "Legt einen Benutzer „Pleje“ ohne Administratorrechte an. Er verschwindet zusammen mit dieser Integration.",
+          "home_assistant_url": "Unter dieser Adresse muss Pleje Home Assistant erreichen.",
+          "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen.",
+          "styr_entry": "Der Haushalt, dessen Vorrat und Einkaufsliste Pleje benutzen soll."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Bei Pleje neu anmelden",
+        "description": "Pleje unter {url} hat den Schlüssel abgelehnt. Leg in Pleje unter Einstellungen › Schlüssel einen neuen an und trag ihn hier ein.",
+        "data": {
+          "api_key": "Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Beginnt mit pleje_ und sollte den Bereich „haushalt“ haben."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung zu Pleje ändern",
+        "description": "Ändere die Adresse oder den Schlüssel deines Pleje-Servers.",
+        "data": {
+          "url": "Adresse (URL)",
+          "api_key": "Schlüssel"
+        },
+        "data_description": {
+          "url": "Adresse, unter der Home Assistant Pleje erreicht, zum Beispiel {example_url}",
+          "api_key": "Beginnt mit pleje_. Mit einem Schlüssel für den Bereich „lesen“ kann Home Assistant nur lesen."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Pleje antwortet nicht. Prüfe Adresse und Netzwerk.",
+      "invalid_auth": "Pleje hat den Schlüssel abgelehnt.",
+      "insufficient_scope": "Dieser Schlüssel darf nur lesen. Nimm einen mit dem Bereich „haushalt“.",
+      "invalid_url": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
+      "not_pleje": "Unter dieser Adresse gibt es kein Pleje, oder es ist zu alt für diese Integration.",
+      "unknown": "Unerwarteter Fehler. Einzelheiten stehen im Protokoll.",
+      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem Schlüssel für den Bereich „haushalt“ neu an.",
+      "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
+      "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
+      "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
+      "styr_not_found": "Pleje erreicht Styr nicht unter der Adresse, die Home Assistant benutzt. Nimm das Häkchen weg, um das zu überspringen, und verbinde die beiden stattdessen in Pleje.",
+      "styr_conflict": "Pleje ist schon mit einem anderen Styr verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
+      "styr_failed": "Pleje hat die Verbindung mit Styr nicht angenommen. Nimm das Häkchen weg, um das zu überspringen."
+    },
+    "abort": {
+      "already_configured": "Dieser Pleje-Server ist schon eingerichtet.",
+      "cannot_connect": "Die gefundene Pleje-App antwortet nicht.",
+      "invalid_auth": "Die gefundene Pleje-App hat einen ungültigen Schlüssel gemeldet.",
+      "insufficient_scope": "Die gefundene Pleje-App hat einen Schlüssel mit zu wenig Rechten gemeldet.",
+      "not_pleje": "Die gefundene App ist nicht Pleje, oder sie ist zu alt für diese Integration.",
+      "unknown": "Unerwarteter Fehler. Einzelheiten stehen im Protokoll.",
+      "reauth_successful": "Pleje hat den neuen Schlüssel angenommen.",
+      "reconfigure_successful": "Die Verbindung zu Pleje ist geändert.",
+      "wrong_instance": "Unter dieser Adresse läuft ein anderes Pleje. Richte es als neuen Eintrag ein."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pleje-Optionen",
+        "menu_options": {
+          "settings": "Einstellungen",
+          "connect": "Pleje mit Home Assistant und Styr verbinden"
+        }
+      },
+      "settings": {
+        "title": "Pleje-Einstellungen",
+        "data": {
+          "todo_horizon": "Aufgaben auf der To-do-Liste",
+          "calendar_days": "Vorschau im Kalender (Tage)",
+          "polling_interval": "Abrufintervall ohne Live-Verbindung (Sekunden)"
+        },
+        "data_description": {
+          "todo_horizon": "Fällig heißt überfällig oder innerhalb von sieben Tagen dran, bald heißt innerhalb von 30 Tagen.",
+          "calendar_days": "So weit voraus sucht die Kalender-Entität ihren nächsten Termin. Der Kalender selbst zeigt immer alle Termine.",
+          "polling_interval": "Pleje meldet Änderungen sofort. Dieses Intervall gilt nur, solange die Live-Verbindung unterbrochen ist."
+        }
+      },
+      "connect": {
+        "title": "Pleje verbinden",
+        "description": "Nimm das Häkchen weg, wo du etwas nicht möchtest.",
+        "data": {
+          "connect_home_assistant": "Pleje darf Zählerstände, Batterien und Wetter aus Home Assistant lesen",
+          "home_assistant_url": "Adresse dieses Home Assistant",
+          "connect_styr": "Pleje und Styr miteinander verbinden",
+          "styr_entry": "Haushalt in Styr"
+        },
+        "data_description": {
+          "connect_home_assistant": "Legt einen Benutzer „Pleje“ ohne Administratorrechte an. Er verschwindet zusammen mit dieser Integration.",
+          "home_assistant_url": "Unter dieser Adresse muss Pleje Home Assistant erreichen.",
+          "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen.",
+          "styr_entry": "Der Haushalt, dessen Vorrat und Einkaufsliste Pleje benutzen soll."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Pleje antwortet nicht. Prüfe Adresse und Netzwerk.",
+      "invalid_auth": "Pleje hat den Schlüssel abgelehnt.",
+      "invalid_url": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
+      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem Schlüssel für den Bereich „haushalt“ neu an.",
+      "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
+      "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
+      "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
+      "styr_not_found": "Pleje erreicht Styr nicht unter der Adresse, die Home Assistant benutzt. Nimm das Häkchen weg, um das zu überspringen, und verbinde die beiden stattdessen in Pleje.",
+      "styr_conflict": "Pleje ist schon mit einem anderen Styr verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
+      "styr_failed": "Pleje hat die Verbindung mit Styr nicht angenommen. Nimm das Häkchen weg, um das zu überspringen."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "overdue": {
+        "name": "Aufgabe überfällig"
+      },
+      "important_overdue": {
+        "name": "Wichtige Aufgabe überfällig"
+      },
+      "sse_connected": {
+        "name": "Live-Verbindung"
+      }
+    },
+    "button": {
+      "batteries_to_shopping_list": {
+        "name": "Fehlende Batterien auf die Einkaufsliste"
+      }
+    },
+    "calendar": {
+      "maintenance": {
+        "name": "Pflege"
+      }
+    },
+    "event": {
+      "task_due": {
+        "name": "Aufgabe fällig",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "due": "Fällig",
+              "overdue": "Überfällig"
+            }
+          }
+        }
+      },
+      "task_completed": {
+        "name": "Aufgabe erledigt",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "manual": "Abgehakt",
+              "detected": "Von Home Assistant erkannt",
+              "skipped": "Ausgelassen"
+            }
+          }
+        }
+      },
+      "battery_replaced": {
+        "name": "Batterie gewechselt",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "manual": "Von Hand eingetragen",
+              "detected": "Von Home Assistant erkannt"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "due_tasks": {
+        "name": "Fällige Aufgaben"
+      },
+      "overdue_tasks": {
+        "name": "Überfällige Aufgaben"
+      },
+      "upcoming_tasks": {
+        "name": "Demnächst fällige Aufgaben"
+      },
+      "next_task": {
+        "name": "Nächste Aufgabe",
+        "state_attributes": {
+          "task_id": {
+            "name": "Aufgaben-ID"
+          },
+          "device": {
+            "name": "Gerät"
+          },
+          "room": {
+            "name": "Raum"
+          },
+          "due_date": {
+            "name": "Fällig am"
+          },
+          "days_left": {
+            "name": "Verbleibende Tage"
+          }
+        }
+      },
+      "batteries_empty": {
+        "name": "Leere Batterien"
+      },
+      "batteries_low": {
+        "name": "Bald leere Batterien"
+      },
+      "batteries_silent": {
+        "name": "Batterien ohne Lebenszeichen"
+      },
+      "material_to_order": {
+        "name": "Material zu bestellen"
+      }
+    },
+    "todo": {
+      "tasks": {
+        "name": "Aufgaben"
+      }
+    }
+  },
+  "selector": {
+    "todo_horizon": {
+      "options": {
+        "due": "Nur Fälliges",
+        "due_and_soon": "Fälliges und was bald dran ist"
+      }
+    },
+    "task_status": {
+      "options": {
+        "ueberfaellig": "Überfällig",
+        "woche": "In sieben Tagen fällig",
+        "bald": "In 30 Tagen fällig",
+        "spaeter": "Später",
+        "unbekannt": "Unbekannt, kein Wert aus Home Assistant"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Aufgabe erledigen",
+      "description": "Hakt eine Pflegeaufgabe in Pleje ab.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Nummer der Aufgabe, zum Beispiel aus „Aufgaben abrufen“. Entweder diese oder den Titel angeben."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Genauer Titel der Aufgabe. Entweder diesen oder die Aufgaben-ID angeben."
+        },
+        "device": {
+          "name": "Gerät",
+          "description": "Name des Geräts in Pleje, falls mehrere Aufgaben gleich heißen."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Tag, an dem es erledigt wurde. Ohne Angabe heute, nie in der Zukunft."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Notiz für die Geschichte des Geräts."
+        },
+        "cost": {
+          "name": "Kosten",
+          "description": "Was es gekostet hat, in Euro."
+        },
+        "deduct_material": {
+          "name": "Material abziehen",
+          "description": "Das Material der Aufgabe vom Bestand abziehen."
+        }
+      }
+    },
+    "undo_completion": {
+      "name": "Erledigen zurücknehmen",
+      "description": "Nimmt zurück, dass eine Aufgabe erledigt oder ausgelassen wurde.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "completion_id": {
+          "name": "Erledigt-ID",
+          "description": "Die „erledigt_id“ aus der Antwort von „Aufgabe erledigen“ oder „Aufgabe auslassen“."
+        }
+      }
+    },
+    "snooze_task": {
+      "name": "Aufgabe verschieben",
+      "description": "Verschiebt den Termin einer Aufgabe einmalig oder hebt das wieder auf.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Nummer der Aufgabe, zum Beispiel aus „Aufgaben abrufen“. Entweder diese oder den Titel angeben."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Genauer Titel der Aufgabe. Entweder diesen oder die Aufgaben-ID angeben."
+        },
+        "device": {
+          "name": "Gerät",
+          "description": "Name des Geräts in Pleje, falls mehrere Aufgaben gleich heißen."
+        },
+        "until": {
+          "name": "Bis",
+          "description": "Neuer Termin. Ohne Angabe gilt wieder der ursprüngliche."
+        }
+      }
+    },
+    "skip_task": {
+      "name": "Aufgabe auslassen",
+      "description": "Lässt eine Aufgabe einmal aus, nach dem üblichen Abstand ist sie wieder dran.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Nummer der Aufgabe, zum Beispiel aus „Aufgaben abrufen“. Entweder diese oder den Titel angeben."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Genauer Titel der Aufgabe. Entweder diesen oder die Aufgaben-ID angeben."
+        },
+        "device": {
+          "name": "Gerät",
+          "description": "Name des Geräts in Pleje, falls mehrere Aufgaben gleich heißen."
+        }
+      }
+    },
+    "battery_replaced": {
+      "name": "Batterie gewechselt",
+      "description": "Trägt ein, dass eine Batterie gewechselt wurde.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "battery_id": {
+          "name": "Batterie-ID",
+          "description": "Die „id“ aus „Batterien abrufen“. Entweder diese oder den Namen angeben."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Genauer Name der Batterie in Pleje. Entweder diesen oder die Batterie-ID angeben."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Tag des Wechsels. Ohne Angabe heute."
+        }
+      }
+    },
+    "set_material_stock": {
+      "name": "Bestand eintragen",
+      "description": "Trägt ein, wie viel von einem Material da ist.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "material_id": {
+          "name": "Material-ID",
+          "description": "Die „id“ aus „Material abrufen“. Entweder diese oder den Namen angeben."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Genauer Name des Materials in Pleje. Entweder diesen oder die Material-ID angeben."
+        },
+        "stock": {
+          "name": "Bestand",
+          "description": "Die gezählte Menge."
+        }
+      }
+    },
+    "order_material": {
+      "name": "Material bestellt",
+      "description": "Trägt ein, dass Material bestellt wurde. Pleje selbst bestellt nichts.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "material_id": {
+          "name": "Material-ID",
+          "description": "Die „id“ aus „Material abrufen“. Entweder diese oder den Namen angeben."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Genauer Name des Materials in Pleje. Entweder diesen oder die Material-ID angeben."
+        },
+        "quantity": {
+          "name": "Menge",
+          "description": "Wie viel bestellt wurde."
+        }
+      }
+    },
+    "order_arrived": {
+      "name": "Bestellung angekommen",
+      "description": "Bucht bestelltes Material in den Bestand.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "order_id": {
+          "name": "Bestell-ID",
+          "description": "Die „bestellung_id“ aus „Material bestellt“. Entweder diese, die Material-ID oder den Namen angeben."
+        },
+        "material_id": {
+          "name": "Material-ID",
+          "description": "Die „id“ aus „Material abrufen“, wenn nur eine Bestellung davon unterwegs ist."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Genauer Name des Materials, wenn nur eine Bestellung davon unterwegs ist."
+        }
+      }
+    },
+    "get_tasks": {
+      "name": "Aufgaben abrufen",
+      "description": "Liefert die Pflegeaufgaben, die dringendste zuerst.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        },
+        "status": {
+          "name": "Stand",
+          "description": "Nur Aufgaben mit diesem Stand liefern. Ohne Angabe alle."
+        }
+      }
+    },
+    "get_batteries": {
+      "name": "Batterien abrufen",
+      "description": "Liefert alle Batterien und welche Zellen fehlen.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        }
+      }
+    },
+    "get_material": {
+      "name": "Material abrufen",
+      "description": "Liefert alles Material mit Bestand und offenen Bestellungen, Fehlendes zuerst.",
+      "fields": {
+        "entry_id": {
+          "name": "Pleje-Server",
+          "description": "Nur nötig, wenn mehr als ein Pleje eingerichtet ist."
+        }
+      }
+    }
+  },
+  "issues": {
+    "auth_failed": {
+      "title": "{name} hat den Schlüssel abgelehnt",
+      "description": "Pleje unter {url} nimmt den Schlüssel nicht mehr an. Leg in Pleje unter Einstellungen › Schlüssel einen neuen an und trag ihn unter Einstellungen > Geräte & Dienste > Pleje ein."
+    },
+    "auth_failed_scope": {
+      "title": "Dem Schlüssel von {name} fehlen Rechte",
+      "description": "Der Schlüssel für Pleje unter {url} hat nicht den nötigen Bereich. Leg in Pleje unter Einstellungen › Schlüssel einen mit dem Bereich „haushalt“ an und trag ihn unter Einstellungen > Geräte & Dienste > Pleje ein."
+    },
+    "instance_unreachable": {
+      "title": "{name} ist nicht erreichbar",
+      "description": "Home Assistant hat mehrmals vergeblich versucht, Pleje unter {url} zu erreichen. Prüfe, ob Pleje läuft und ob die Adresse noch stimmt. Ändern lässt sie sich unter Einstellungen > Geräte & Dienste > Pleje > Neu konfigurieren."
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Pleje hat den Schlüssel abgelehnt."
+    },
+    "insufficient_scope": {
+      "message": "Der Schlüssel für Pleje darf nur lesen. Leg einen mit dem Bereich „haushalt“ an und trag ihn über „Neu konfigurieren“ ein."
+    },
+    "cannot_connect": {
+      "message": "Pleje antwortet nicht."
+    },
+    "api_error": {
+      "message": "Pleje meldet: {error}"
+    },
+    "item_not_found": {
+      "message": "Diese Aufgabe steht nicht mehr auf der Liste."
+    },
+    "item_not_editable": {
+      "message": "Aufgaben lassen sich hier nur abhaken und verschieben. Alles andere änderst du in Pleje."
+    },
+    "entry_not_found": {
+      "message": "Diesen Pleje-Eintrag gibt es nicht."
+    },
+    "entry_not_loaded": {
+      "message": "Pleje ist nicht eingerichtet oder gerade nicht verbunden."
+    },
+    "entry_id_required": {
+      "message": "Es ist mehr als ein Pleje eingerichtet. Gib mit entry_id an, welches gemeint ist."
+    },
+    "task_missing": {
+      "message": "Gib die Aufgabe mit task_id oder title an."
+    },
+    "battery_missing": {
+      "message": "Gib die Batterie mit battery_id oder name an."
+    },
+    "material_missing": {
+      "message": "Gib das Material mit material_id oder name an."
+    },
+    "name_not_found": {
+      "message": "In Pleje gibt es nichts mit dem Namen „{name}“."
+    },
+    "name_ambiguous": {
+      "message": "„{name}“ ist in Pleje nicht eindeutig: {matches}."
+    },
+    "nothing_ordered": {
+      "message": "Von „{name}“ ist keine Bestellung unterwegs."
+    }
+  }
+}

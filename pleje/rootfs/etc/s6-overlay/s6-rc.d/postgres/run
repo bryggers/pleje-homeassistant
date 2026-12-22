@@ -1,0 +1,14 @@
+#!/command/with-contenv bashio
+# Runs PostgreSQL 18 as the postgres user under s6 supervision.
+set -euo pipefail
+
+# shellcheck source=/dev/null
+source /usr/local/lib/pleje/common.sh
+pleje_set_log_level
+
+mkdir -p /run/postgresql
+chown postgres:postgres /run/postgresql
+chmod 0775 /run/postgresql
+
+bashio::log.info "Starting PostgreSQL 18..."
+exec su-exec postgres /usr/bin/postgres -D /data/postgres

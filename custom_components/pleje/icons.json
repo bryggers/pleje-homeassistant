@@ -1,0 +1,111 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "overdue": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "on": "mdi:calendar-alert"
+        }
+      },
+      "important_overdue": {
+        "default": "mdi:shield-check-outline",
+        "state": {
+          "on": "mdi:shield-alert-outline"
+        }
+      },
+      "sse_connected": {
+        "default": "mdi:lan-disconnect",
+        "state": {
+          "on": "mdi:lan-connect"
+        }
+      }
+    },
+    "button": {
+      "batteries_to_shopping_list": {
+        "default": "mdi:cart-plus"
+      }
+    },
+    "calendar": {
+      "maintenance": {
+        "default": "mdi:calendar-wrench"
+      }
+    },
+    "event": {
+      "task_due": {
+        "default": "mdi:bell-outline"
+      },
+      "task_completed": {
+        "default": "mdi:check-circle-outline"
+      },
+      "battery_replaced": {
+        "default": "mdi:battery-sync-outline"
+      }
+    },
+    "sensor": {
+      "due_tasks": {
+        "default": "mdi:wrench-clock"
+      },
+      "overdue_tasks": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "upcoming_tasks": {
+        "default": "mdi:calendar-clock"
+      },
+      "next_task": {
+        "default": "mdi:wrench-outline"
+      },
+      "batteries_empty": {
+        "default": "mdi:battery-alert-variant-outline"
+      },
+      "batteries_low": {
+        "default": "mdi:battery-20"
+      },
+      "batteries_silent": {
+        "default": "mdi:battery-unknown"
+      },
+      "material_to_order": {
+        "default": "mdi:package-variant-closed-plus"
+      }
+    },
+    "todo": {
+      "tasks": {
+        "default": "mdi:clipboard-check-outline"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "service": "mdi:check-circle-outline"
+    },
+    "undo_completion": {
+      "service": "mdi:undo-variant"
+    },
+    "snooze_task": {
+      "service": "mdi:calendar-arrow-right"
+    },
+    "skip_task": {
+      "service": "mdi:debug-step-over"
+    },
+    "battery_replaced": {
+      "service": "mdi:battery-sync-outline"
+    },
+    "set_material_stock": {
+      "service": "mdi:counter"
+    },
+    "order_material": {
+      "service": "mdi:cart-outline"
+    },
+    "order_arrived": {
+      "service": "mdi:package-down"
+    },
+    "get_tasks": {
+      "service": "mdi:clipboard-list-outline"
+    },
+    "get_batteries": {
+      "service": "mdi:battery-outline"
+    },
+    "get_material": {
+      "service": "mdi:package-variant"
+    }
+  }
+}

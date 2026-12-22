@@ -1,0 +1,120 @@
+#!/command/with-contenv bashio
+# Runs Pleje (SvelteKit Node server) as the non-root pleje user under s6 supervision.
+set -euo pipefail
+
+# shellcheck source=/dev/null
+source /usr/local/lib/pleje/common.sh
+pleje_set_log_level
+
+export NODE_ENV=production
+export HOST=0.0.0.0
+export PORT=3000
+export BODY_SIZE_LIMIT=2M
+export PROTOCOL_HEADER=x-forwarded-proto
+export HOST_HEADER=x-forwarded-host
+export TZ="${TZ:-Europe/Berlin}"
+
+DATABASE_URL="$(pleje_database_url)"
+export DATABASE_URL
+
+# Load persistent VAPID keys for Web Push.
+if [[ -r /data/secrets/vapid.json ]]; then
+    VAPID_PUBLIC_KEY="$(jq -r '.publicKey // empty' /data/secrets/vapid.json)"
+    VAPID_PRIVATE_KEY="$(jq -r '.privateKey // empty' /data/secrets/vapid.json)"
+    if [[ -n "${VAPID_PUBLIC_KEY}" ]] && [[ -n "${VAPID_PRIVATE_KEY}" ]]; then
+        export VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY
+    fi
+fi
+
+# Direct access origin (optional; leave unset to derive dynamically from forwarded headers).
+if bashio::config.has_value 'origin'; then
+    ORIGIN="$(bashio::config 'origin')"
+    export ORIGIN
+fi
+
+# Web Push contact subject.
+if bashio::config.has_value 'vapid_subject'; then
+    VAPID_SUBJECT="$(bashio::config 'vapid_subject')"
+    export VAPID_SUBJECT
+elif [[ -n "${VAPID_PUBLIC_KEY:-}" ]]; then
+    case "${ORIGIN:-}" in
+        https://*) export VAPID_SUBJECT="${ORIGIN}" ;;
+        *) export VAPID_SUBJECT="https://github.com/bryggers/pleje" ;;
+    esac
+fi
+
+# Home Assistant Ingress support.
+export HA_INGRESS=an
+export HA_INGRESS_VERTRAUT="${HA_INGRESS_VERTRAUT:-172.30.32.2}"
+
+case "$(bashio::config 'ha_ingress_registration' 'all')" in
+    all) export HA_INGRESS_ANMELDUNG=alle ;;
+    *) export HA_INGRESS_ANMELDUNG=eingeladen ;;
+esac
+
+# Household name (optional).
+if bashio::config.has_value 'household_name'; then
+    HAUSHALT_NAME="$(bashio::config 'household_name')"
+    export HAUSHALT_NAME
+fi
+
+# Local username/password accounts (auto = leave unset for Pleje default).
+case "$(bashio::config 'local_accounts' 'auto')" in
+    on) export LOKALE_KONTEN=an ;;
+    off) export LOKALE_KONTEN=aus ;;
+    *) unset LOKALE_KONTEN || true ;;
+esac
+
+# Home Assistant itself, through the Supervisor: meter values, batteries, and the
+# weather work without any setup. The token is new on every start.
+if [[ -n "${SUPERVISOR_TOKEN:-}" ]]; then
+    export HA_URL="${SUPERVISOR_API:-http://supervisor}/core"
+    export HA_TOKEN="${SUPERVISOR_TOKEN}"
+fi
+
+# Address at which other apps and Home Assistant reach Pleje inside the network of
+# the Supervisor, and the page of this app in the frontend.
+app_hostname="$(pleje_self_info hostname)"
+export EIGENE_ADRESSE="http://${app_hostname:-$(hostname)}:3000"
+HA_APP_SLUG="$(pleje_self_info slug)"
+export HA_APP_SLUG
+
+# Optional OpenID Connect (OIDC) configuration.
+if bashio::config.has_value 'oidc_issuer'; then
+    OIDC_ISSUER="$(bashio::config 'oidc_issuer')"
+    export OIDC_ISSUER
+fi
+if bashio::config.has_value 'oidc_client_id'; then
+    OIDC_CLIENT_ID="$(bashio::config 'oidc_client_id')"
+    export OIDC_CLIENT_ID
+fi
+if bashio::config.has_value 'oidc_client_secret'; then
+    OIDC_CLIENT_SECRET="$(bashio::config 'oidc_client_secret')"
+    export OIDC_CLIENT_SECRET
+fi
+if bashio::config.has_value 'oidc_name'; then
+    OIDC_NAME="$(bashio::config 'oidc_name')"
+    export OIDC_NAME
+fi
+if bashio::config.has_value 'oidc_scopes'; then
+    OIDC_SCOPES="$(bashio::config 'oidc_scopes')"
+    export OIDC_SCOPES
+fi
+if bashio::config.has_value 'oidc_registration'; then
+    case "$(bashio::config 'oidc_registration')" in
+        all) export OIDC_ANMELDUNG=alle ;;
+        invited) export OIDC_ANMELDUNG=eingeladen ;;
+    esac
+fi
+if bashio::config.has_value 'oidc_groups'; then
+    OIDC_GRUPPEN="$(bashio::config 'oidc_groups')"
+    export OIDC_GRUPPEN
+fi
+if bashio::config.has_value 'oidc_emails'; then
+    OIDC_EMAILS="$(bashio::config 'oidc_emails')"
+    export OIDC_EMAILS
+fi
+
+bashio::log.info "Starting Pleje server on port ${PORT}..."
+cd /app
+exec su-exec pleje node build/index.js
