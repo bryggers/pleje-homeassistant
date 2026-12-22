@@ -73,7 +73,7 @@ Go to **Settings > Devices & services > Add integration**, and select **Pleje**.
 After that, the setup offers the connections your Pleje server does not have yet. Untick whatever you do not want. You find the same step later under **Configure**, as long as there is something left to connect.
 
 - **Pleje may read from Home Assistant.** The integration creates a user called "Pleje" that is not an administrator, and gives Pleje an access token for it. Pleje needs an address at which it reaches Home Assistant. The suggestion usually fits, but a Pleje server in another network may need a different one. The user is deleted together with the integration, and the token stops working. A user without administrator rights can still see and control all entities, because Home Assistant has no finer rights for tokens.
-- **Connect Pleje and Styr with each other.** This is offered if the [Styr integration](https://github.com/sty-re/styr-homeassistant) is set up here as well. Pleje then knows which batteries are in stock, and can put missing ones on the shopping list.
+- **Connect Pleje and Styr with each other.** This is offered if the [Styr integration](https://github.com/sty-re/styr-homeassistant) is set up here as well. Pleje then knows which batteries are in stock, and can put missing ones on the shopping list. With the latest Docker image of Pleje, you can also add supplies such as dishwasher tablets from Pleje. The bundled app (0.2.0) only supports batteries on the shopping list.
 
 #### Options
 
@@ -217,7 +217,7 @@ Pleje ist eine selbst gehostete App für die Pflege von Haus und Technik: was wa
 
 **Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
 
-**Verbinden:** Bei der Einrichtung kannst du Pleje erlauben, Zählerstände, Batterien und Wetter aus Home Assistant zu lesen. Dafür entsteht ein eigener Benutzer „Pleje“ ohne Administratorrechte, der mit der Integration wieder verschwindet. Ist auch Styr eingerichtet, lassen sich beide im selben Schritt verbinden. Nachholen kannst du beides über **Konfigurieren**.
+**Verbinden:** Bei der Einrichtung kannst du Pleje erlauben, Zählerstände, Batterien und Wetter aus Home Assistant zu lesen. Dafür entsteht ein eigener Benutzer „Pleje“ ohne Administratorrechte, der mit der Integration wieder verschwindet. Ist auch Styr eingerichtet, lassen sich beide im selben Schritt verbinden. Nachholen kannst du beides über **Konfigurieren**. Mit der App 0.2.0 kannst du fehlende Batterien auf die Einkaufsliste in Styr setzen. Im aktuellen Docker-Image von Pleje geht das auch für Material wie Spülmaschinentabs.
 
 **Benutzen:** Fällige Aufgaben stehen auf einer To-do-Liste. Abhaken erledigt sie, ein neues Datum verschiebt sie, und das Entfernen des Häkchens nimmt das Erledigen zurück. Dazu kommen ein Kalender, Sensoren, Ereignisse und Aktionen für Automationen. Dem Sprachassistenten kannst du zum Beispiel sagen:
 
