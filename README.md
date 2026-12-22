@@ -39,15 +39,19 @@ Changes in Pleje arrive in Home Assistant right away through a live connection. 
 
 - Home Assistant 2026.12 or newer
 - Pleje 0.2 or newer. If you run it as an app, skip the rest and only confirm the discovered integration.
-- An API key for it, created in Pleje under **Einstellungen › Schlüssel** (settings, keys). With the scope `haushalt` you can use everything. With the scope `lesen` Home Assistant can only read, and every change ends in an error message.
+- An API key for it, created in Pleje under **Einstellungen › Schlüssel** (settings, keys). Set **Darf** (may) to **alles** (everything, scope `haushalt`). With **nur lesen** (read only, scope `lesen`), every change ends in an error message.
 
 ### Installation
 
-#### With HACS
+#### With the Marketplace
 
-1. Open **HACS**, open the menu (⋮) in the top right, and select **Custom repositories**.
-2. Add `https://github.com/bryggers/pleje-homeassistant` with the category **Integration**.
-3. Download **Pleje** and restart Home Assistant.
+[![Open this integration in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bryggers&repository=pleje-homeassistant&category=integration)
+
+Or without the button:
+
+1. Go to **Settings > Marketplace** and select **Add from link**.
+2. Enter `https://github.com/bryggers/pleje-homeassistant` and select **Add**. The Marketplace asks you to connect GitHub first if you haven't done that yet.
+3. Open **Pleje** in the list and install it.
 
 #### By hand
 
@@ -177,7 +181,7 @@ actions:
 - **"There is no Pleje at this address"**: Something else answers there, or the server is too old and has no `/api/v1/` yet.
 - **"Pleje did not reach Home Assistant at this address"**: The address has to work from the Pleje server, not from your browser. If Pleje runs in a container, `localhost` and names ending in `.local` do not work there.
 - **Pleje lost its connection to Home Assistant or Styr**: Open **Configure**. A broken connection is offered again, and the new one replaces it.
-- **"The API key for Pleje may only read"**: Create a key with the scope `haushalt` in Pleje, and enter it under **Reconfigure**.
+- **"The API key for Pleje may only read"**: Create a key in Pleje that may do **alles** (everything, scope `haushalt`), and enter it under **Reconfigure**.
 - **Changes arrive late**: Enable the binary sensor **Live connection**. If it is off, a proxy between Home Assistant and Pleje may be holding back the event stream (`/api/v1/ereignisse`).
 
 For a bug report, download the diagnostics from the menu of the integration. They contain numbers and versions, but no keys and no names of tasks, devices, or people.
@@ -190,7 +194,7 @@ For a bug report, download the diagnostics from the menu of the integration. The
 
 ### Removal
 
-Delete the entry under **Settings > Devices & services > Pleje**. This also deletes the user "Pleje" and tells the server to forget Home Assistant. Then remove **Pleje** in HACS, or delete the folder `custom_components/pleje`, and restart Home Assistant.
+Delete the entry under **Settings > Devices & services > Pleje**. This also deletes the user "Pleje" and tells the server to forget Home Assistant. Then remove **Pleje** in the Marketplace, or delete the folder `custom_components/pleje`, and restart Home Assistant.
 
 A connection between Pleje and Styr stays, because both talk to each other directly. You can disconnect them in either app.
 
@@ -209,7 +213,7 @@ Pleje ist eine selbst gehostete App für die Pflege von Haus und Technik: was wa
 
 **Als App:** Läuft Home Assistant OS, installierst du Pleje über den Knopf oben direkt dort, mit eigener Datenbank und einer Seite in der Seitenleiste. Zählerstände, Batterien und Wetter sind sofort da. Danach Home Assistant einmal neu starten und die entdeckte Integration bestätigen.
 
-**Mit eigenem Server:** In HACS `https://github.com/bryggers/pleje-homeassistant` als benutzerdefiniertes Repository der Kategorie „Integration“ hinzufügen, **Pleje** herunterladen und Home Assistant neu starten. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, mit dem Bereich `haushalt`.
+**Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
 
 **Verbinden:** Bei der Einrichtung kannst du Pleje erlauben, Zählerstände, Batterien und Wetter aus Home Assistant zu lesen. Dafür entsteht ein eigener Benutzer „Pleje“ ohne Administratorrechte, der mit der Integration wieder verschwindet. Ist auch Styr eingerichtet, lassen sich beide im selben Schritt verbinden. Nachholen kannst du beides über **Konfigurieren**.
 

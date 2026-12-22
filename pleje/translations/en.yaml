@@ -49,7 +49,7 @@ configuration:
     name: Auto-install Pleje custom integration
     description: >-
       Automatically copy the bundled custom_components/pleje integration into /config/custom_components/pleje when missing or older.
-      Restart Home Assistant once after the first installation or an update. Disable if you install the integration via HACS.
+      Restart Home Assistant once after the first installation or an update. Disable if you install the integration via the Marketplace.
   log_level:
     name: Log level
     description: Controls the verbosity of the app startup and service logs.

@@ -49,7 +49,7 @@ configuration:
     name: Pleje-Integration automatisch installieren
     description: >-
       Kopiert die mitgelieferte Integration custom_components/pleje automatisch nach /config/custom_components/pleje, wenn sie fehlt oder veraltet ist.
-      Home Assistant nach der ersten Installation oder einem Update einmal neu starten. Bei Nutzung über HACS deaktivieren.
+      Home Assistant nach der ersten Installation oder einem Update einmal neu starten. Bei Nutzung über den Marketplace deaktivieren.
   log_level:
     name: Protokollstufe
     description: Legt die Ausführlichkeit der Start- und Dienstprotokolle der App fest.

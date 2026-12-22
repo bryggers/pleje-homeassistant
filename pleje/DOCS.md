@@ -13,7 +13,7 @@ To use Pleje in automations, on dashboards, and with Assist, also set up the int
 1. Restart Home Assistant once. The app has copied the integration into your configuration folder, and Home Assistant finds it with the next start.
 2. Go to **Settings > Devices & services**. **Pleje** is listed as discovered, and you only have to confirm it.
 
-If you manage the integration with HACS, turn off `install_integration` before that.
+If you manage the integration with the Marketplace, turn off `install_integration` before that.
 
 ## What Pleje gets from Home Assistant
 
