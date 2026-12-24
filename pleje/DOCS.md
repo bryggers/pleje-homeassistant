@@ -30,7 +30,7 @@ If you use [Styr](https://github.com/sty-re/styr-homeassistant) as well, connect
 Without an open port, Pleje is only reachable through Home Assistant. That is enough for most people. You need direct access for
 
 - the app on the home screen of an iPhone or iPad,
-- the weekly notification (Web Push),
+- the weekly and the evening notification (Web Push),
 - the QR stickers for devices,
 - invitation links for people without a Home Assistant account.
 

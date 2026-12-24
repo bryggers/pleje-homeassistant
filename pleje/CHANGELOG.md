@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+
+Updates Pleje from 0.2.0 to 0.2.1. The database is adjusted on the first start, and there is nothing to set up. The integration is unchanged.
+
+- Notifications could not be turned on in 0.2.0. Now they can. They still need [direct access](https://github.com/bryggers/pleje-homeassistant/blob/main/pleje/DOCS.md#direct-access).
+- New notification at 7 p.m. if a daily or weekly task is still open. Whoever already gets the weekly notification gets this one too, and can turn it off in the settings of Pleje.
+- Supplies such as dishwasher tablets can go down with every run of a machine. Pleje reminds you when they run low, and puts them on the shopping list in Styr if you tap a button.
+- Weekly tasks can have a fixed day of the week. Daily ones are simply due again the next day instead of overdue, unless they are marked as important.
+- `/metrics` for Prometheus, with a key from Pleje.
+- About 90 bugs are fixed. A new battery entered by hand counted as full forever, a double tap also completed the next task, and a mistyped year could take down every page. The [list](https://github.com/bryggers/pleje/blob/main/docs/aenderungsverlauf.md) is in German.
+
 ## 0.2.0
 
 First release of Pleje as a Home Assistant app.
