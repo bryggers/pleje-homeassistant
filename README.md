@@ -129,7 +129,7 @@ All details from Pleje are attributes of the event entity. The same data is fire
 | `pleje.order_arrived` | Add an order to the stock by `order_id`. A `material_id` or `name` works as well if only one order of it is on its way |
 | `pleje.get_tasks` | Return tasks, optionally filtered by `status` |
 | `pleje.get_batteries` | Return batteries and missing cells |
-| `pleje.get_material` | Return material with stock and open orders |
+| `pleje.get_material` | Return material with its stock, the device it is for, and open orders |
 
 With more than one Pleje server, also set `entry_id`. The responses contain the fields of the Pleje API, which are in German. If a name is ambiguous, the action fails and lists all matches with their IDs.
 

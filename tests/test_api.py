@@ -19,6 +19,7 @@ from custom_components.pleje.api import (
     PlejeUnprocessableError,
     PlejeWrongAppError,
 )
+from custom_components.pleje.models import PlejeMaterial
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -378,3 +379,9 @@ async def test_secrets_are_not_logged(
     for secret in (API_KEY, "geheim"):
         assert secret not in str(err.value)
         assert secret not in caplog.text
+
+
+def test_material_of_an_older_server() -> None:
+    """Test a server which does not say what a material is for."""
+    item = PlejeMaterial.from_dict({"id": 1, "name": "Filterset", "bestand": 2})
+    assert (item.einheit, item.geraet, item.erinnern_ab) == (None, None, None)

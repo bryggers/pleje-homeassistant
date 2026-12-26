@@ -521,12 +521,32 @@ class PlejeMaterialUse(PlejeModel):
 
 
 @dataclass(frozen=True, slots=True)
+class PlejeMaterialDevice(PlejeModel):
+    """The thing in the house a material is for."""
+
+    id: int
+    name: str
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> PlejeMaterialDevice:
+        """Parse the device of a material."""
+        return cls(id=int(data["id"]), name=str(data["name"]))
+
+
+@dataclass(frozen=True, slots=True)
 class PlejeMaterial(PlejeModel):
-    """Consumable from GET /api/v1/material."""
+    """Consumable from GET /api/v1/material.
+
+    Before 0.2.1, Pleje did not say which device a material is for, what its
+    stock counts, and when it asks for more.
+    """
 
     id: int
     name: str
     bestand: float | None
+    einheit: str | None
+    geraet: PlejeMaterialDevice | None
+    erinnern_ab: float | None
     fehlt: float
     teilenummer: str | None
     url: str | None
@@ -536,10 +556,14 @@ class PlejeMaterial(PlejeModel):
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> PlejeMaterial:
         """Parse a material."""
+        device = data.get("geraet")
         return cls(
             id=int(data["id"]),
             name=str(data["name"]),
             bestand=_number(data.get("bestand")),
+            einheit=_str(data.get("einheit")),
+            geraet=PlejeMaterialDevice.from_dict(device) if device else None,
+            erinnern_ab=_number(data.get("erinnern_ab")),
             fehlt=_number(data.get("fehlt")) or 0,
             teilenummer=_str(data.get("teilenummer")),
             url=_str(data.get("url")),
