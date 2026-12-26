@@ -20,6 +20,7 @@ If you manage the integration with the Marketplace, turn off `install_integratio
 The app may use the API of Home Assistant, so there is nothing to connect:
 
 - **Meter values:** Tasks can depend on a sensor, for example after 60 cycles of the dishwasher or when a filter is at 90 %.
+- **Calendars:** Tasks can be due some days before every event in a calendar, for example taking out the bins the day before the collection.
 - **Batteries:** Install the integration [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) to see all batteries with their type and level.
 - **Weather:** Tasks can wait for a dry day, or come before the first frost.
 

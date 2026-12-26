@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+Updates Pleje from 0.2.1 to 0.3.0. The database stays as it is, and there is nothing to set up. The setup of the integration now also names calendars among the things Pleje may read. Otherwise the integration is unchanged.
+
+- Tasks can follow a calendar from Home Assistant. Taking out the bins is due the day before the collection, with the right bin below the task. If the collection moves, the task moves along. If two people check it off, it counts once.
+- On the iPhone, Pleje looks and behaves like an app made for iOS 27. Sheets follow your finger, swiping back only closes the sheet, and each section remembers where you were.
+- Without a network connection, Pleje keeps showing what was there last, with the time. Before, an empty error page took its place, without a way back.
+- VoiceOver says what happened after you check off a task, and continues with the next one.
+- The history goes back to the first entry. Before, it ended after 500, and the totals only counted those.
+- On the iPhone, tapping a notification opens the right page even if Pleje is already open. This needs iOS 18.4 or newer, and [direct access](https://github.com/bryggers/pleje-homeassistant/blob/main/pleje/DOCS.md#direct-access).
+- The [full list](https://github.com/bryggers/pleje/blob/main/docs/aenderungsverlauf.md) is in German.
+
 ## 0.2.1
 
 Updates Pleje from 0.2.0 to 0.2.1. The database is adjusted on the first start, and there is nothing to set up. The integration is unchanged.

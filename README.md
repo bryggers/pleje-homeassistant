@@ -19,7 +19,7 @@
 
 Without the button: under **Settings > Apps > App store**, open the menu (⋮), select **Repositories**, and add `https://github.com/bryggers/pleje-homeassistant`. Then install and start **Pleje**.
 
-Pleje reads meter values, batteries, and the weather through the Supervisor, so there is nothing to connect. The app also installs the integration. Restart Home Assistant once, and it is listed as discovered under **Settings > Devices & services**.
+Pleje reads meter values, calendars, batteries, and the weather through the Supervisor, so there is nothing to connect. The app also installs the integration. Restart Home Assistant once, and it is listed as discovered under **Settings > Devices & services**.
 
 Options, direct access from your phone, and backups are described in the [documentation of the app](pleje/DOCS.md).
 
@@ -31,7 +31,7 @@ Options, direct access from your phone, and backups are described in the [docume
 - Get a notification when an important task is overdue, or when a battery is empty.
 - Let Home Assistant complete a task on its own, for example when someone scans an NFC tag at the boiler.
 - Ask Assist what is due, and check off a task by voice.
-- Let Pleje read meter values, batteries, and the weather from Home Assistant, without creating a token by hand.
+- Let Pleje read meter values, calendars, batteries, and the weather from Home Assistant, without creating a token by hand.
 
 Changes in Pleje arrive in Home Assistant right away through a live connection. If that is interrupted, the integration asks Pleje every five minutes instead.
 
@@ -213,11 +213,11 @@ pytest -n auto --cov
 
 Pleje ist eine selbst gehostete App für die Pflege von Haus und Technik: was wann zu warten ist, welche Batterien schwach werden und welches Material fehlt. Hier liegen die App für Home Assistant und die Integration, beide mit deutscher Oberfläche.
 
-**Als App:** Läuft Home Assistant OS, installierst du Pleje über den Knopf oben direkt dort, mit eigener Datenbank und einer Seite in der Seitenleiste. Zählerstände, Batterien und Wetter sind sofort da. Danach Home Assistant einmal neu starten und die entdeckte Integration bestätigen.
+**Als App:** Läuft Home Assistant OS, installierst du Pleje über den Knopf oben direkt dort, mit eigener Datenbank und einer Seite in der Seitenleiste. Zählerstände, Kalender, Batterien und Wetter sind sofort da. Danach Home Assistant einmal neu starten und die entdeckte Integration bestätigen.
 
 **Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
 
-**Verbinden:** Bei der Einrichtung kannst du Pleje erlauben, Zählerstände, Batterien und Wetter aus Home Assistant zu lesen. Dafür entsteht ein eigener Benutzer „Pleje“ ohne Administratorrechte, der mit der Integration wieder verschwindet. Ist auch Styr eingerichtet, lassen sich beide im selben Schritt verbinden. Nachholen kannst du beides über **Konfigurieren**. Fehlende Batterien setzt du dann in Pleje per Tipp auf die Einkaufsliste in Styr, seit 0.2.1 auch Material wie Spülmaschinentabs.
+**Verbinden:** Bei der Einrichtung kannst du Pleje erlauben, Zählerstände, Kalender, Batterien und Wetter aus Home Assistant zu lesen. Dafür entsteht ein eigener Benutzer „Pleje“ ohne Administratorrechte, der mit der Integration wieder verschwindet. Ist auch Styr eingerichtet, lassen sich beide im selben Schritt verbinden. Nachholen kannst du beides über **Konfigurieren**. Fehlende Batterien setzt du dann in Pleje per Tipp auf die Einkaufsliste in Styr, seit 0.2.1 auch Material wie Spülmaschinentabs.
 
 **Benutzen:** Fällige Aufgaben stehen auf einer To-do-Liste. Abhaken erledigt sie, ein neues Datum verschiebt sie, und das Entfernen des Häkchens nimmt das Erledigen zurück. Dazu kommen ein Kalender, Sensoren, Ereignisse und Aktionen für Automationen. Dem Sprachassistenten kannst du zum Beispiel sagen:
 

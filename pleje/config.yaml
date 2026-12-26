@@ -1,5 +1,5 @@
 name: Pleje
-version: "0.2.1"
+version: "0.3.0"
 slug: pleje
 description: Keeps track of what in and around your home needs care, and when
 url: https://github.com/bryggers/pleje-homeassistant

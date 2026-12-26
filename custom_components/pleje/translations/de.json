@@ -21,7 +21,7 @@
         "title": "Pleje verbinden",
         "description": "Mit ein paar Verbindungen kann Pleje mehr. Nimm das Häkchen weg, wo du etwas nicht möchtest. In den Optionen lässt sich das später nachholen.",
         "data": {
-          "connect_home_assistant": "Pleje darf Zählerstände, Batterien und Wetter aus Home Assistant lesen",
+          "connect_home_assistant": "Pleje darf Zählerstände, Kalender, Batterien und Wetter aus Home Assistant lesen",
           "home_assistant_url": "Adresse dieses Home Assistant",
           "connect_styr": "Pleje und Styr miteinander verbinden",
           "styr_entry": "Haushalt in Styr"
@@ -109,7 +109,7 @@
         "title": "Pleje verbinden",
         "description": "Nimm das Häkchen weg, wo du etwas nicht möchtest.",
         "data": {
-          "connect_home_assistant": "Pleje darf Zählerstände, Batterien und Wetter aus Home Assistant lesen",
+          "connect_home_assistant": "Pleje darf Zählerstände, Kalender, Batterien und Wetter aus Home Assistant lesen",
           "home_assistant_url": "Adresse dieses Home Assistant",
           "connect_styr": "Pleje und Styr miteinander verbinden",
           "styr_entry": "Haushalt in Styr"

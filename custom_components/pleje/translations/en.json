@@ -21,7 +21,7 @@
         "title": "Connect Pleje",
         "description": "Pleje works better with a few connections. Untick whatever you do not want. You can make up for it later in the options.",
         "data": {
-          "connect_home_assistant": "Pleje may read meter values, batteries, and the weather from Home Assistant",
+          "connect_home_assistant": "Pleje may read meter values, calendars, batteries, and the weather from Home Assistant",
           "home_assistant_url": "Address of this Home Assistant",
           "connect_styr": "Connect Pleje and Styr with each other",
           "styr_entry": "Styr household"
@@ -109,7 +109,7 @@
         "title": "Connect Pleje",
         "description": "Untick whatever you do not want.",
         "data": {
-          "connect_home_assistant": "Pleje may read meter values, batteries, and the weather from Home Assistant",
+          "connect_home_assistant": "Pleje may read meter values, calendars, batteries, and the weather from Home Assistant",
           "home_assistant_url": "Address of this Home Assistant",
           "connect_styr": "Connect Pleje and Styr with each other",
           "styr_entry": "Styr household"
