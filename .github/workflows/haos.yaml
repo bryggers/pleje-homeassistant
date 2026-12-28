@@ -1,6 +1,8 @@
 name: Home Assistant OS
 
 on:
+  push:
+    branches: [probe-haos]
   workflow_dispatch:
     inputs:
       apps:
@@ -36,5 +38,5 @@ jobs:
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
       - name: Boot Home Assistant OS and test the published apps
         env:
-          APPS: ${{ inputs.apps }}
+          APPS: ${{ inputs.apps || 'both' }}
         run: bash .github/haos/boot.sh

@@ -3,7 +3,7 @@
 import { randomBytes } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const origin = 'http://127.0.0.1:18123';
+const origin = 'http://127.0.0.1:18080';
 const client_id = origin + '/';
 const owner = 'haosprobe';
 const apps = {
@@ -28,17 +28,39 @@ async function until(seconds, description, check) {
 }
 
 async function onboard() {
-  await until(1200, 'Home Assistant Core onboarding', async () => {
+  // During first boot the landing page can answer before Core is installed.
+  await until(300, 'HTTP on the guest', async () => {
     try {
-      // The landing page also serves port 8123 while Core is downloading.
-      const res = await fetch(origin + '/api/onboarding', {
-        signal: AbortSignal.timeout(8000), redirect: 'error',
+      const res = await fetch(client_id, {
+        signal: AbortSignal.timeout(5000), redirect: 'manual',
       });
-      const steps = await res.json();
-      return res.ok && Array.isArray(steps) && steps.some(s => s.step === 'user' && !s.done);
+      console.log('Guest HTTP ' + res.status);
+      await res.body?.cancel();
+      return true;
     } catch {
       return false;
     }
+  });
+
+  let previous;
+  await until(900, 'Home Assistant Core onboarding', async () => {
+    let status = 'not reachable';
+    try {
+      const res = await fetch(origin + '/api/onboarding', {
+        signal: AbortSignal.timeout(8000), redirect: 'manual',
+      });
+      status = 'HTTP ' + res.status;
+      const steps = await res.json();
+      if (res.ok && Array.isArray(steps) && steps.some(s => s.step === 'user' && !s.done)) {
+        return true;
+      }
+      status += ' without a pending user step';
+    } catch {
+      // The landing page can return HTML and the handover to Core can briefly interrupt HTTP.
+    }
+    if (status !== previous) console.log('Onboarding ' + status);
+    previous = status;
+    return false;
   });
 
   async function post(path, body, token) {
@@ -71,7 +93,7 @@ async function onboard() {
 
 // Use the same WebSocket commands as the app store. One request at a time.
 async function connect(access_token) {
-  const ws = new WebSocket('ws://127.0.0.1:18123/api/websocket');
+  const ws = new WebSocket('ws://127.0.0.1:18080/api/websocket');
   function receive(message, seconds = 30) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Failure('WebSocket timeout')), seconds * 1000);
