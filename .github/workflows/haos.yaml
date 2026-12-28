@@ -1,0 +1,42 @@
+name: Home Assistant OS
+
+on:
+  push:
+    branches: [probe-haos]
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: Published apps to install on a fresh VM
+        type: choice
+        options: [pleje, styr, both]
+        default: pleje
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haos
+
+jobs:
+  ingress:
+    name: Install and open via Ingress
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Prepare KVM and QEMU
+        run: |
+          test -c /dev/kvm
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends acl qemu-system-x86 ipxe-qemu ovmf
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - name: Boot Home Assistant OS and test the published apps
+        env:
+          APPS: ${{ inputs.apps || 'both' }}
+        run: bash .github/haos/boot.sh
