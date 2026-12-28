@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mit Pleje verbinden",
-        "description": "Gib die Adresse deines Pleje-Servers und einen Schlüssel ein. Den Schlüssel legst du in Pleje unter Einstellungen › Schlüssel an, mit dem Bereich „haushalt“.",
+        "description": "Gib die Adresse deines Pleje-Servers und einen Schlüssel ein. Den Schlüssel legst du in Pleje unter Einstellungen › Schlüssel an, dort bei „Darf“ „alles“ wählen.",
         "data": {
           "url": "Adresse (URL)",
           "api_key": "Schlüssel"
@@ -40,7 +40,7 @@
           "api_key": "Schlüssel"
         },
         "data_description": {
-          "api_key": "Beginnt mit pleje_ und sollte den Bereich „haushalt“ haben."
+          "api_key": "Beginnt mit pleje_ und sollte in Pleje „alles“ dürfen."
         }
       },
       "reconfigure": {
@@ -59,11 +59,11 @@
     "error": {
       "cannot_connect": "Pleje antwortet nicht. Prüfe Adresse und Netzwerk.",
       "invalid_auth": "Pleje hat den Schlüssel abgelehnt.",
-      "insufficient_scope": "Dieser Schlüssel darf nur lesen. Nimm einen mit dem Bereich „haushalt“.",
+      "insufficient_scope": "Dieser Schlüssel darf nur lesen. Nimm einen, der in Pleje „alles“ darf.",
       "invalid_url": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
       "not_pleje": "Unter dieser Adresse gibt es kein Pleje, oder es ist zu alt für diese Integration.",
       "unknown": "Unerwarteter Fehler. Einzelheiten stehen im Protokoll.",
-      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem Schlüssel für den Bereich „haushalt“ neu an.",
+      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem neu an, der „alles“ darf.",
       "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
@@ -126,7 +126,7 @@
       "cannot_connect": "Pleje antwortet nicht. Prüfe Adresse und Netzwerk.",
       "invalid_auth": "Pleje hat den Schlüssel abgelehnt.",
       "invalid_url": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
-      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem Schlüssel für den Bereich „haushalt“ neu an.",
+      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem neu an, der „alles“ darf.",
       "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
@@ -490,7 +490,7 @@
     },
     "auth_failed_scope": {
       "title": "Dem Schlüssel von {name} fehlen Rechte",
-      "description": "Der Schlüssel für Pleje unter {url} hat nicht den nötigen Bereich. Leg in Pleje unter Einstellungen › Schlüssel einen mit dem Bereich „haushalt“ an und trag ihn unter Einstellungen > Geräte & Dienste > Pleje ein."
+      "description": "Der Schlüssel für Pleje unter {url} darf nur lesen. Leg in Pleje unter Einstellungen › Schlüssel einen an, der „alles“ darf, und trag ihn unter Einstellungen > Geräte & Dienste > Pleje ein."
     },
     "instance_unreachable": {
       "title": "{name} ist nicht erreichbar",
@@ -502,7 +502,7 @@
       "message": "Pleje hat den Schlüssel abgelehnt."
     },
     "insufficient_scope": {
-      "message": "Der Schlüssel für Pleje darf nur lesen. Leg einen mit dem Bereich „haushalt“ an und trag ihn über „Neu konfigurieren“ ein."
+      "message": "Der Schlüssel für Pleje darf nur lesen. Leg einen an, der „alles“ darf, und trag ihn über „Neu konfigurieren“ ein."
     },
     "cannot_connect": {
       "message": "Pleje antwortet nicht."
