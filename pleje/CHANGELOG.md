@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0
+
+Updates Pleje from 0.3.0 to 0.5.0. The database is adjusted on the first start, and there is nothing to set up. Restart Home Assistant once afterward to load the new version of the integration.
+
+- Pleje suggests the devices in your Home Assistant that need care now and then, with their rooms and tasks: the printer, the robot vacuum, the dishwasher. You pick, and one button creates them. If a device says how much is left, such as 187 hours for a brush, the task follows that. You find this under **Geräte › Aus Home Assistant übernehmen**.
+- Batteries no longer need the integration Battery Notes. If you do not use it, they show up right after the update, and the sensors for empty and low batteries jump from 0 to the real number. Devices with a rechargeable battery are left out. If you use Battery Notes, you see the same batteries as before, and can add the others.
+- If a device reported an empty battery and then went silent, the battery no longer counted as empty after an hour. Now it does until someone replaces it.
+- For `origin`, you can paste the address of a page, and for `vapid_subject`, a plain email address is enough. If the app cannot use one of the two values, it ignores it, starts anyway, and says so in the log.
+- With `origin` on https and Home Assistant opened over http, signing in to the sidebar with a Pleje account started over again and again. Now it works.
+- If the discovered app does not answer yet when you confirm it, it stays listed, and you can try again. If Styr cannot reach Pleje, the setup of the integration says so and why.
+- `pleje.get_batteries` returns `meldet` (`leer` or `gut`) for devices that do not report a level.
+- The [full list](https://github.com/bryggers/pleje/blob/main/docs/aenderungsverlauf.md) is in German.
+
 ## 0.3.0
 
 Updates Pleje from 0.2.1 to 0.3.0. The database stays as it is, and there is nothing to set up. The setup of the integration now also names calendars among the things Pleje may read. Otherwise the integration is unchanged.

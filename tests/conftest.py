@@ -254,6 +254,7 @@ def battery(battery_id: str, name: str, **changes: Any) -> dict[str, Any]:
         "id": battery_id,
         "name": name,
         "stand": 80,
+        "meldet": None,
         "zelltyp": "CR2032",
         "anzahl": 1,
         "gewechselt_am": None,
@@ -274,7 +275,7 @@ BATTERIES_PAYLOAD: dict[str, Any] = {
         battery("fenster-kueche", "Fenster Küche", stand=7, bald=True),
         battery("taster-flur", "Taster Flur", stand=9.5, bald=True),
         battery("rauchmelder-1", "Rauchmelder", still=True, still_seit_tagen=12),
-        battery("rauchmelder-2", "Rauchmelder", still=True, still_seit_tagen=9),
+        battery("rauchmelder-2", "Rauchmelder", stand=None, meldet="gut", still=True, still_seit_tagen=9),
     ],
     "zettel": [{"typ": "CR2032", "menge": 3, "vorrat": 1, "fehlt": 2, "auf_der_liste": False}],
 }

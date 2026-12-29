@@ -402,6 +402,8 @@ class PlejeBattery(PlejeModel):
     id: str
     name: str
     stand: float | None
+    # "leer" or "gut" from devices that do not report a level. Since Pleje 0.5.0
+    meldet: str | None
     zelltyp: str | None
     anzahl: int | None
     gewechselt_am: str | None
@@ -417,6 +419,7 @@ class PlejeBattery(PlejeModel):
             id=str(data["id"]),
             name=str(data["name"]),
             stand=_number(data.get("stand")),
+            meldet=_str(data.get("meldet")),
             zelltyp=_str(data.get("zelltyp")),
             anzahl=_int(data.get("anzahl")),
             gewechselt_am=_str(data.get("gewechselt_am")),

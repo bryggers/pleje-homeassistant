@@ -6,7 +6,7 @@ Pleje keeps track of what in and around your home needs care, and when: filters,
 
 1. Install the app, turn on **Show in sidebar**, and start it.
 2. Open **Pleje** in the sidebar. You are signed in with your Home Assistant account.
-3. Pick a few devices from the templates, or create your own.
+3. Pleje suggests the devices in your Home Assistant that need care now and then, with their tasks. Leave out what you do not want. For everything else there are templates, or you create your own.
 
 To use Pleje in automations, on dashboards, and with Assist, also set up the integration:
 
@@ -23,7 +23,8 @@ The app may use the API of Home Assistant, so there is nothing to connect:
 
 - **Meter values:** Tasks can depend on a sensor, for example after 60 cycles of the dishwasher or when a filter is at 90 %.
 - **Calendars:** Tasks can be due some days before every event in a calendar, for example taking out the bins the day before the collection.
-- **Batteries:** Install the integration [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) to see all batteries with their type and level.
+- **Devices:** Pleje suggests the ones that need care now and then, with their rooms and tasks: the printer, the robot vacuum, the dishwasher. You find them under **Geräte › Aus Home Assistant übernehmen**. Nothing is created until you confirm.
+- **Batteries:** Pleje shows the devices that report their battery to Home Assistant, and leaves out those with a rechargeable one. The integration [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) adds which cells a device needs and when they were last replaced. If it was there first, Pleje shows only its batteries until you add the others.
 - **Weather:** Tasks can wait for a dry day, or come before the first frost.
 
 If you use [Styr](https://github.com/sty-re/styr-homeassistant) as well, connect the two in either app or while setting up the integration. Pleje then knows which batteries are in stock and puts missing ones on the shopping list.
@@ -59,18 +60,18 @@ can reach each other and retry in the integration or in Pleje.
 For `origin`, only the scheme (`http` or `https`), host and port count.
 Anything after them is ignored, so you can paste the address from your
 browser. A sidebar URL does not work, because it belongs to Home Assistant.
-With a wrong address, direct access and invitation links do not work. Newer
-versions of the app ignore an address they cannot use, such as a sidebar URL,
-and say so in the log.
+With a wrong address, direct access and invitation links do not work. The app
+ignores an address it cannot use, such as a sidebar URL, and says so in the log.
 
 Home Assistant discovery always uses the internal host and port `3000`.
 If discovery fails, the server stays available and the log says so. Check the
 Supervisor and restart the app to try again.
 
-If `/config/custom_components/pleje` holds something of your own, back it up
-and turn off `install_integration` before you start the app. Depending on its
-version, the installer replaces a directory it cannot identify. If the
-Marketplace manages the integration, turn off `install_integration` as well.
+If you changed something in `/config/custom_components/pleje`, back it up and
+turn off `install_integration` before you start the app. It replaces an older
+version of the integration, including your changes. A directory it cannot
+identify stays as it is. If the Marketplace manages the integration, turn off
+`install_integration` as well.
 
 ## Options
 
@@ -98,7 +99,7 @@ The app is part of every Home Assistant backup. Before each one, it writes a con
 ## Troubleshooting
 
 - **The integration is not discovered:** Restart Home Assistant once after the first start of the app. The log of the app says whether the integration was copied.
-- **No batteries:** They come from the integration Battery Notes.
+- **Batteries are missing:** Pleje only shows devices that report their battery to Home Assistant, and leaves out devices with a rechargeable battery, such as phones and robot vacuums. If you used Battery Notes before Pleje, only the batteries listed there are shown until you turn on **Auch Geräte ohne Battery Notes** under **Einstellungen > Verbindungen > Home Assistant**.
 - **The app does not start after a restore:** The log says "The backup could not be loaded". Restore another backup of the app.
 - **Someone sees "Noch kein Zugang" or "Nicht mehr im Haushalt":** If the person was removed, anyone still in the household can bring them back under **Einstellungen > Personen**. No option lets removed people in again. Everyone else gets in when `ha_ingress_registration` is set to `all`. An invitation does not open the sidebar for a Home Assistant account. It creates a separate account for signing in at the direct address, and in the sidebar if Home Assistant is opened over https.
 
