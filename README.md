@@ -17,7 +17,7 @@
 
 [![Add Pleje to Home Assistant](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=58ade7f9_pleje&repository_url=https%3A%2F%2Fgithub.com%2Fbryggers%2Fpleje-homeassistant)
 
-Without the button: under **Settings > Apps > App store**, open the menu (⋮), select **Repositories**, and add `https://github.com/bryggers/pleje-homeassistant`. Then install and start **Pleje**.
+Without the button: under **Settings > Apps > App store**, open the menu (⋮), select **Repositories**, and add `https://github.com/bryggers/pleje-homeassistant`. Then install **Pleje**, turn on **Show in sidebar**, and start it.
 
 Pleje reads meter values, calendars, batteries, and the weather through the Supervisor, so there is nothing to connect. The app also installs the integration. Restart Home Assistant once, and it is listed as discovered under **Settings > Devices & services**.
 
@@ -182,7 +182,7 @@ actions:
 
 - **"There is no Pleje at this address"**: Something else answers there, or the server is too old and has no `/api/v1/` yet.
 - **"Pleje did not reach Home Assistant at this address"**: The address has to work from the Pleje server, not from your browser. If Pleje runs in a container, `localhost` and names ending in `.local` do not work there.
-- **Pleje lost its connection to Home Assistant or Styr**: Open **Configure**. A broken connection is offered again, and the new one replaces it.
+- **Pleje lost its connection to Home Assistant or Styr**: Open **Configure**. You can replace a broken manual connection there. If Pleje runs as an app, the Supervisor manages its connection to Home Assistant. If the integration still offers that step, untick it. Wait for Home Assistant Core to finish starting, then check **Verbindungen** in Pleje. No additional user or token is needed.
 - **"The API key for Pleje may only read"**: Create a key in Pleje that may do **alles** (everything, scope `haushalt`), and enter it under **Reconfigure**.
 - **Changes arrive late**: Enable the binary sensor **Live connection**. If it is off, a proxy between Home Assistant and Pleje may be holding back the event stream (`/api/v1/ereignisse`).
 
@@ -213,7 +213,7 @@ pytest -n auto --cov
 
 Pleje ist eine selbst gehostete App für die Pflege von Haus und Technik: was wann zu warten ist, welche Batterien schwach werden und welches Material fehlt. Hier liegen die App für Home Assistant und die Integration, beide mit deutscher Oberfläche.
 
-**Als App:** Läuft Home Assistant OS, installierst du Pleje über den Knopf oben direkt dort, mit eigener Datenbank und einer Seite in der Seitenleiste. Zählerstände, Kalender, Batterien und Wetter sind sofort da. Danach Home Assistant einmal neu starten und die entdeckte Integration bestätigen.
+**Als App:** Läuft Home Assistant OS, installierst du Pleje über den Knopf oben direkt dort, mit eigener Datenbank und einer Seite in der Seitenleiste. Schalte dort **In Seitenleiste anzeigen** ein und starte die App. Zählerstände, Kalender, Batterien und Wetter sind sofort da. Danach Home Assistant einmal neu starten und die entdeckte Integration bestätigen.
 
 **Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
 

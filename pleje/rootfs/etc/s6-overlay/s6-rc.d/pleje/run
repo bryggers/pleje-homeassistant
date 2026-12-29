@@ -28,15 +28,50 @@ fi
 
 # Direct access origin (optional; leave unset to derive dynamically from forwarded headers).
 if bashio::config.has_value 'origin'; then
-    ORIGIN="$(bashio::config 'origin')"
-    export ORIGIN
+    # Only scheme, host, and port count. People copy the address of a page, and that
+    # one has a path. An Ingress URL can contain a session token. Never print the input.
+    if ORIGIN="$(bashio::config 'origin' | node -e '
+        const raw = require("node:fs").readFileSync(0, "utf8").trim();
+        // The sidebar belongs to Home Assistant, Pleje does not answer there.
+        const sidebar = /^\/(api\/hassio_ingress|hassio\/ingress|app|ingress|([0-9a-f]{8}|local)_[a-z0-9_-]+)(\/|$)/i;
+        try {
+            const url = new URL(raw);
+            if (!/^https?:$/.test(url.protocol) || url.port === "0" || sidebar.test(url.pathname)) process.exit(1);
+            process.stdout.write(url.origin);
+        } catch {
+            process.exit(1);
+        }
+    ')"; then
+        export ORIGIN
+    else
+        # The sidebar works without it, no reason to keep Pleje from starting.
+        unset ORIGIN
+        bashio::log.warning "Ignoring origin. Enter an address that starts with http:// or https://. The address of the sidebar does not work here."
+    fi
 fi
 
 # Web Push contact subject.
 if bashio::config.has_value 'vapid_subject'; then
-    VAPID_SUBJECT="$(bashio::config 'vapid_subject')"
-    export VAPID_SUBJECT
-elif [[ -n "${VAPID_PUBLIC_KEY:-}" ]]; then
+    # With anything else than a mailto: or https:// contact, every message fails.
+    # A plain email address only lacks the scheme. Never print the input.
+    if VAPID_SUBJECT="$(bashio::config 'vapid_subject' | node -e '
+        let contact = require("node:fs").readFileSync(0, "utf8").trim();
+        if (/^[^\s@:\/]+@[^\s@:\/]+$/.test(contact)) contact = "mailto:" + contact;
+        try {
+            if (!["mailto:", "https:"].includes(new URL(contact).protocol)) process.exit(1);
+            process.stdout.write(contact);
+        } catch {
+            process.exit(1);
+        }
+    ')"; then
+        export VAPID_SUBJECT
+    else
+        # Only a contact for the push services, no reason to keep Pleje from starting.
+        unset VAPID_SUBJECT
+        bashio::log.warning "Ignoring vapid_subject. Enter an email address, or an address that starts with mailto: or https://."
+    fi
+fi
+if [[ -z "${VAPID_SUBJECT:-}" && -n "${VAPID_PUBLIC_KEY:-}" ]]; then
     case "${ORIGIN:-}" in
         https://*) export VAPID_SUBJECT="${ORIGIN}" ;;
         *) export VAPID_SUBJECT="https://github.com/bryggers/pleje" ;;

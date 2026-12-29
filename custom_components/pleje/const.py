@@ -75,6 +75,8 @@ STYR_DOMAIN: Final = "styr"
 # Connection states ("stand") in /api/v1/verbund
 CONNECTION_UP: Final = "verbunden"
 CONNECTION_BROKEN: Final = "fehler"
+# Local state for the Supervisor-managed Home Assistant connection, even during startup
+CONNECTION_MANAGED: Final = "fest"
 
 # Scope ("bereich") of an API key that may only read
 SCOPE_READ: Final = "lesen"

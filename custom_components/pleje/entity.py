@@ -7,7 +7,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_SLUG, DOMAIN, MANUFACTURER
 from .coordinator import PlejeConfigEntry, PlejeCoordinator
-from .helpers import normalize_url
+from .helpers import is_loopback, normalize_url
 from .models import PlejeInfo
 
 
@@ -20,7 +20,8 @@ def instance_name(info: PlejeInfo) -> str:
 
 def configuration_url(entry: PlejeConfigEntry, info: PlejeInfo) -> str:
     """Return the address that opens Pleje in a browser."""
-    if info.link and (link := normalize_url(info.link)):
+    # Without its public address, Pleje names localhost
+    if (link := normalize_url(info.link or "")) and not is_loopback(link):
         return link
     if slug := entry.data.get(CONF_SLUG):
         return f"homeassistant://app/{slug}"

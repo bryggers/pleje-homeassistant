@@ -104,13 +104,52 @@ def test_every_error_is_translated() -> None:
         f"{app}_{problem}"
         for app in ("home_assistant", "styr")
         for problem in ("not_found", "conflict", "failed")
-    } | {"cannot_connect", "connect_not_allowed", "invalid_auth", "invalid_url"}
+    } | {
+        "cannot_connect",
+        "connect_not_allowed",
+        "invalid_auth",
+        "invalid_url",
+        "styr_one_way",
+        "styr_one_way_no_reason",
+    }
     assert texts["options"]["error"].keys() == connect_errors
     assert texts["config"]["error"].keys() == connect_errors | {
+        "app_cannot_connect",
         "insufficient_scope",
         "not_pleje",
+        "redirected",
+        "redirected_reauth",
         "unknown",
     }
+    assert texts["config"]["abort"].keys() == {
+        "already_configured",
+        "cannot_connect",
+        "instance_changed",
+        "insufficient_scope",
+        "invalid_auth",
+        "not_pleje",
+        "reauth_successful",
+        "reconfigure_successful",
+        "redirected",
+        "unknown",
+        "wrong_instance",
+    }
+
+
+@pytest.mark.parametrize(
+    ("language", "advice"), [("en", "delete this entry"), ("de", "lösche diesen Eintrag")]
+)
+def test_text_for_the_entry_of_a_pleje_that_is_gone(language: str, advice: str) -> None:
+    """Test whoever signs in again after a reinstallation is not led in circles."""
+    assert advice in load_json(f"translations/{language}.json")["config"]["abort"]["wrong_instance"]
+
+
+def test_texts_for_one_way_connections() -> None:
+    """Test the reason is shown if there is one, and never a gap without one."""
+    texts = load_json("strings.json")
+    for flow in ("config", "options"):
+        assert "{reason}" in texts[flow]["error"]["styr_one_way"]
+        assert "{reason}" not in texts[flow]["error"]["styr_one_way_no_reason"]
 
 
 def test_entities_and_actions_have_names_and_icons() -> None:

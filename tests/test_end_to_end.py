@@ -159,7 +159,8 @@ class FakePleje:
         if self.answers["config"][0] != 200:
             return web.json_response({"fehler": "Kein Home Assistant"}, status=422)
         self.connected = body
-        return web.json_response({**features(), "gegenseitig": False})
+        # Pleje confirms the connection once /api/config has answered successfully.
+        return web.json_response({**features(), "gegenseitig": True})
 
     async def _disconnect(self, _: web.Request) -> web.Response:
         self.connected = None
@@ -288,7 +289,6 @@ async def test_pleje_does_not_reach_home_assistant(
 ) -> None:
     """Test an address with something else behind it is reported in the form."""
     assert await async_setup_component(hass, "api", {})
-    home_assistant = await hass_client_no_auth()
     users = await hass.auth.async_get_users()
     result = await hass.config_entries.flow.async_init(
         DOMAIN,
@@ -299,7 +299,8 @@ async def test_pleje_does_not_reach_home_assistant(
         result["flow_id"],
         {
             CONF_CONNECT_HOME_ASSISTANT: True,
-            CONF_HOME_ASSISTANT_URL: str(home_assistant.make_url("/anderes")),
+            # Something answers there, but it is Pleje itself
+            CONF_HOME_ASSISTANT_URL: pleje_url,
         },
     )
     assert result["errors"] == {CONF_HOME_ASSISTANT_URL: "home_assistant_not_found"}

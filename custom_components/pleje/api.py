@@ -9,8 +9,12 @@ import aiohttp
 
 from .const import (
     API_TIMEOUT_SECONDS,
+    APP_HOME_ASSISTANT,
     APP_PLEJE,
+    APP_STYR,
     CONNECT_TIMEOUT_SECONDS,
+    CONNECTION_MANAGED,
+    CONNECTION_UP,
     SSE_HEARTBEAT_TIMEOUT,
 )
 from .models import (
@@ -19,6 +23,7 @@ from .models import (
     PlejeCalendarEntry,
     PlejeCompleteResult,
     PlejeCompletion,
+    PlejeConnectResult,
     PlejeInfo,
     PlejeMaterial,
     PlejeSkipResult,
@@ -44,6 +49,14 @@ class PlejeApiError(Exception):
 
 class PlejeConnectionError(PlejeApiError):
     """Raised when Pleje cannot be reached or gives an unexpected answer."""
+
+
+class PlejeRedirectError(PlejeConnectionError):
+    """Raised when the address leads to another one.
+
+    Nothing follows it there: aiohttp drops the API key on the way, and the answer
+    would be that the key is wrong.
+    """
 
 
 class PlejeWrongAppError(PlejeConnectionError):
@@ -112,6 +125,8 @@ class PlejeApiClient:
         if 200 <= response.status < 300:
             return
         message = f"HTTP {response.status}"
+        if 300 <= response.status < 400:
+            raise PlejeRedirectError(message, status=response.status)
         try:
             payload = await response.json(content_type=None)
         except ValueError:
@@ -139,6 +154,7 @@ class PlejeApiClient:
                 params=params,
                 json=json_body,
                 timeout=aiohttp.ClientTimeout(total=timeout),
+                allow_redirects=False,
             ) as response:
                 await self._raise_for_status(response)
                 data = await response.json(content_type=None)
@@ -292,13 +308,28 @@ class PlejeApiClient:
             "POST", f"/bestellungen/{order_id}/angekommen", dict, json_body={}
         )
 
-    async def async_get_connections(self) -> dict[str, str]:
+    async def async_get_connections(self, *, is_app: bool = False) -> dict[str, str]:
         """Fetch the state of each connection from GET /api/v1/verbund."""
-        return await self._request(
-            "GET",
-            "/verbund",
-            lambda data: {app: str(connection["stand"]) for app, connection in data.items()},
-        )
+
+        def _parse(data: dict[str, Any]) -> dict[str, str]:
+            # Missing states are unknown, not an invitation to connect.
+            if APP_HOME_ASSISTANT not in data or APP_STYR not in data:
+                raise PlejeConnectionError("Incomplete connection status from Pleje")
+            states = {app: str(connection["stand"]) for app, connection in data.items()}
+            # A Supervisor-managed connection can be down while Core is starting.
+            # Older apps omit "fest" and use the Supervisor's internal Core URL.
+            ha = data[APP_HOME_ASSISTANT]
+            if ha.get("fest") is True or (
+                is_app
+                and "fest" not in ha
+                and str(ha.get("url")).rstrip("/") == "http://supervisor/core"
+            ):
+                states[APP_HOME_ASSISTANT] = CONNECTION_MANAGED
+            if states[APP_STYR] == CONNECTION_UP and data[APP_STYR].get("gegenseitig") is False:
+                states[APP_STYR] = "einseitig"
+            return states
+
+        return await self._request("GET", "/verbund", _parse)
 
     async def async_connect_app(
         self,
@@ -309,11 +340,8 @@ class PlejeApiClient:
         borrowed: bool = False,
         replace: bool = False,
         pleje_url: str | None = None,
-    ) -> bool:
-        """Introduce another app via POST /api/v1/verbund.
-
-        Returns whether the other app knows Pleje now as well.
-        """
+    ) -> PlejeConnectResult:
+        """Introduce another app via POST /api/v1/verbund."""
         payload: dict[str, Any] = {
             "app": app,
             "url": url,
@@ -323,10 +351,16 @@ class PlejeApiClient:
         }
         if pleje_url is not None:
             payload["deine_url"] = pleje_url
+
+        def _parse(data: dict[str, Any]) -> PlejeConnectResult:
+            if data.get("app") != APP_PLEJE:
+                raise PlejeWrongAppError("Unexpected app in connection response")
+            return PlejeConnectResult.from_dict(data)
+
         return await self._request(
             "POST",
             "/verbund",
-            lambda data: bool(data.get("gegenseitig", False)),
+            _parse,
             json_body=payload,
             timeout=CONNECT_TIMEOUT_SECONDS,
         )
@@ -349,6 +383,7 @@ class PlejeApiClient:
                 f"{self._base_url}/api/v1/ereignisse",
                 headers={**self._headers("text/event-stream"), "Cache-Control": "no-cache"},
                 timeout=timeout,
+                allow_redirects=False,
             ) as response:
                 await self._raise_for_status(response)
                 on_connected()

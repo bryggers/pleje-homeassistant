@@ -29,7 +29,7 @@
         "data_description": {
           "connect_home_assistant": "Creates a user \"Pleje\" without administrator rights. It is removed together with this integration.",
           "home_assistant_url": "Pleje has to reach Home Assistant at this address.",
-          "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list.",
+          "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list. If only Pleje runs as a Home Assistant app, set up direct access for it first. If only Styr does, connect the two in Pleje instead, with the direct address of Styr.",
           "styr_entry": "The household whose stock and shopping list Pleje should use."
         }
       },
@@ -57,30 +57,37 @@
       }
     },
     "error": {
+      "app_cannot_connect": "The Pleje app does not answer. Check whether it is running, then try again.",
       "cannot_connect": "Pleje does not answer. Check the address and the network.",
       "invalid_auth": "Pleje rejected the API key.",
       "insufficient_scope": "This API key may only read. Use one that is allowed \"alles\" (everything) in Pleje.",
       "invalid_url": "Enter a complete address that starts with http:// or https://.",
+      "redirected": "This address redirects. Enter the address it leads to, usually with https instead of http. If it leads to a sign-in page in front of Pleje, use an address without that page.",
+      "redirected_reauth": "The address of Pleje redirects. Under Reconfigure, enter the one it leads to, usually with https instead of http.",
       "not_pleje": "There is no Pleje at this address, or it is too old for this integration.",
       "unknown": "Unexpected error. The log has the details.",
       "connect_not_allowed": "This API key may only read, so it cannot connect anything. Untick the box to skip this, or start over with a key that is allowed \"alles\" (everything).",
       "home_assistant_not_found": "Pleje did not reach Home Assistant at this address. Change it, or untick the box to skip this.",
       "home_assistant_conflict": "Pleje is already connected to another Home Assistant. Disconnect it in Pleje first, or untick the box to skip this.",
       "home_assistant_failed": "Pleje did not accept the connection to Home Assistant. Untick the box to skip this.",
+      "styr_one_way": "Pleje is connected to Styr, but Styr is not connected to Pleje. If Styr cannot reach Pleje, check the address of Pleje, the port of the app, and origin. Try again or untick the box to continue. Pleje reports: {reason}",
+      "styr_one_way_no_reason": "Pleje can reach Styr, but Styr cannot reach Pleje. Check the Pleje address. If Pleje runs as an app and Styr in Docker, assign a port to the app and set origin. Try again or untick the box to continue.",
       "styr_not_found": "Pleje did not reach Styr at the address Home Assistant uses. Untick the box to skip this, and connect them in Pleje instead.",
       "styr_conflict": "Pleje is already connected to another Styr. Disconnect it in Pleje first, or untick the box to skip this.",
       "styr_failed": "Pleje did not accept the connection to Styr. Untick the box to skip this."
     },
     "abort": {
       "already_configured": "This Pleje server is already set up.",
-      "cannot_connect": "The Pleje app that was found does not answer.",
-      "invalid_auth": "The Pleje app that was found sent an invalid API key.",
+      "cannot_connect": "The Pleje app that was found does not answer. Once it runs again, restart Home Assistant to find it.",
+      "invalid_auth": "The Pleje app that was found sent an invalid API key. Restart the app, and it sends a new one.",
       "insufficient_scope": "The Pleje app that was found sent an API key without the necessary rights.",
       "not_pleje": "The app that was found is not Pleje, or it is too old for this integration.",
+      "redirected": "The Pleje app that was found redirects to another address.",
+      "instance_changed": "By now there is a different Pleje at this address. Restart Home Assistant to find it.",
       "unknown": "Unexpected error. The log has the details.",
       "reauth_successful": "Pleje accepted the new API key.",
       "reconfigure_successful": "The connection to Pleje has been changed.",
-      "wrong_instance": "There is a different Pleje at this address. Add it as a new entry instead."
+      "wrong_instance": "There is a different Pleje at this address, for example after a reinstallation. Add it as a new entry. If the previous one no longer exists, delete this entry."
     }
   },
   "options": {
@@ -117,7 +124,7 @@
         "data_description": {
           "connect_home_assistant": "Creates a user \"Pleje\" without administrator rights. It is removed together with this integration.",
           "home_assistant_url": "Pleje has to reach Home Assistant at this address.",
-          "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list.",
+          "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list. If only Pleje runs as a Home Assistant app, set up direct access for it first. If only Styr does, connect the two in Pleje instead, with the direct address of Styr.",
           "styr_entry": "The household whose stock and shopping list Pleje should use."
         }
       }
@@ -130,6 +137,8 @@
       "home_assistant_not_found": "Pleje did not reach Home Assistant at this address. Change it, or untick the box to skip this.",
       "home_assistant_conflict": "Pleje is already connected to another Home Assistant. Disconnect it in Pleje first, or untick the box to skip this.",
       "home_assistant_failed": "Pleje did not accept the connection to Home Assistant. Untick the box to skip this.",
+      "styr_one_way": "Pleje is connected to Styr, but Styr is not connected to Pleje. If Styr cannot reach Pleje, check the address of Pleje, the port of the app, and origin. Try again or untick the box to continue. Pleje reports: {reason}",
+      "styr_one_way_no_reason": "Pleje can reach Styr, but Styr cannot reach Pleje. Check the Pleje address. If Pleje runs as an app and Styr in Docker, assign a port to the app and set origin. Try again or untick the box to continue.",
       "styr_not_found": "Pleje did not reach Styr at the address Home Assistant uses. Untick the box to skip this, and connect them in Pleje instead.",
       "styr_conflict": "Pleje is already connected to another Styr. Disconnect it in Pleje first, or untick the box to skip this.",
       "styr_failed": "Pleje did not accept the connection to Styr. Untick the box to skip this."

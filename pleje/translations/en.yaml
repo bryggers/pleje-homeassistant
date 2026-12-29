@@ -6,7 +6,7 @@ configuration:
     name: Accounts from Home Assistant
     description: >-
       Who may open Pleje in the sidebar. "all" (default): everyone with an account in Home Assistant.
-      "invited": only the first person, everyone else needs an invitation.
+      "invited": only the first person. Everyone else needs a separate Pleje account, created from an invitation link at the public address.
   local_accounts:
     name: Local username/password accounts
     description: >-
@@ -16,6 +16,7 @@ configuration:
     name: Public origin URL (optional)
     description: >-
       Public URL for direct access (for example https://pleje.example.com). Also used for shareable invite links and works alongside Home Assistant Ingress.
+      Only the beginning with http:// or https://, host and port counts. The address of the sidebar does not work here.
   vapid_subject:
     name: Web Push contact (VAPID subject)
     description: Optional contact URI for Web Push (for example mailto:admin@example.com or an https:// URL). Defaults to your HTTPS origin or https://github.com/bryggers/pleje.

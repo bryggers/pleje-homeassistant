@@ -15,11 +15,12 @@ from custom_components.pleje.api import (
     PlejeConflictError,
     PlejeConnectionError,
     PlejeNotFoundError,
+    PlejeRedirectError,
     PlejeScopeError,
     PlejeUnprocessableError,
     PlejeWrongAppError,
 )
-from custom_components.pleje.models import PlejeMaterial
+from custom_components.pleje.models import PlejeConnectResult, PlejeMaterial
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -150,7 +151,8 @@ async def test_write_endpoints(client: PlejeApiClient, aioclient_mock: AiohttpCl
     assert requests(aioclient_mock, "POST", "/material/1/bestellen") == [{"menge": 2}]
     assert await client.async_order_arrived(4) == {"id": 4, "angekommen": True}
 
-    assert await client.async_connect_app("home_assistant", url="http://ha", api_key="t") is True
+    connected = await client.async_connect_app("home_assistant", url="http://ha", api_key="t")
+    assert connected == PlejeConnectResult(gegenseitig=True, grund=None)
     await client.async_connect_app(
         "styr", url="http://styr", api_key="s", borrowed=True, pleje_url=BASE_URL
     )
@@ -189,6 +191,8 @@ async def test_write_endpoints(client: PlejeApiClient, aioclient_mock: AiohttpCl
         (404, {"fehler": "Unbekannt"}, PlejeNotFoundError, "Unbekannt"),
         (409, {"fehler": "Geht gerade nicht"}, PlejeConflictError, "Geht gerade nicht"),
         (422, {"fehler": "Kein Styr"}, PlejeUnprocessableError, "Kein Styr"),
+        (300, None, PlejeRedirectError, "HTTP 300"),
+        (399, {"fehler": "x"}, PlejeRedirectError, "HTTP 399"),
         (500, {"fehler": ""}, PlejeConnectionError, "HTTP 500"),
         (503, ["kaputt"], PlejeConnectionError, "HTTP 503"),
     ],
@@ -343,6 +347,7 @@ async def test_sse_stream_parsing() -> None:
     [
         ({"exc": aiohttp.ClientError("reset")}, PlejeConnectionError),
         ({"exc": TimeoutError()}, PlejeConnectionError),
+        ({"status": 302}, PlejeRedirectError),
         ({"status": 401, "json": {"fehler": "Nein"}}, PlejeAuthError),
     ],
 )
@@ -379,6 +384,20 @@ async def test_secrets_are_not_logged(
     for secret in (API_KEY, "geheim"):
         assert secret not in str(err.value)
         assert secret not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("reason", "expected"),
+    [("Styr antwortet nicht.", "Styr antwortet nicht."), (" ", None), (None, None), ({}, None)],
+)
+async def test_why_the_other_app_does_not_know_pleje(
+    client: PlejeApiClient, aioclient_mock: AiohttpClientMocker, reason: Any, expected: str | None
+) -> None:
+    """Test the reason is a sentence or nothing, older servers do not send one."""
+    answer = {"app": "pleje", "gegenseitig": False, "grund": reason}
+    aioclient_mock.post(f"{API}/verbund", json=answer)
+    result = await client.async_connect_app("styr", url="http://styr", api_key="s")
+    assert result == PlejeConnectResult(gegenseitig=False, grund=expected)
 
 
 def test_material_of_an_older_server() -> None:

@@ -13,25 +13,31 @@ if [[ ! -f "${SRC_DIR}/manifest.json" ]]; then
     exit 0
 fi
 
-if [[ ! -d "${CONFIG_DIR}" ]] || [[ ! -w "${CONFIG_DIR}" ]]; then
-    bashio::log.warning "Home Assistant config directory (${CONFIG_DIR}) is not writable; skipping integration installation."
+# AppArmor permits writes under custom_components, not to /config itself.
+if [[ ! -d "${CONFIG_DIR}" ]] || ! mkdir -p "${TARGET_BASE}" || [[ ! -w "${TARGET_BASE}" ]]; then
+    bashio::log.warning "Home Assistant integration directory (${TARGET_BASE}) is not writable; skipping integration installation."
     exit 0
 fi
 
 bundled_version="$(jq -r '.version // "0.0.0"' "${SRC_DIR}/manifest.json")"
 
-if [[ ! -f "${TARGET_DIR}/manifest.json" ]]; then
-    mkdir -p "${TARGET_BASE}"
+if [[ ! -e "${TARGET_DIR}" && ! -L "${TARGET_DIR}" ]]; then
     tmp_dir="${TARGET_BASE}/.pleje.install.$$"
     rm -rf "${tmp_dir}"
-    cp -a "${SRC_DIR}" "${tmp_dir}"
-    rm -rf "${TARGET_DIR}"
+    cp -a "${SRC_DIR}" "${tmp_dir}" || { rm -rf "${tmp_dir}"; exit 1; }
     mv "${tmp_dir}" "${TARGET_DIR}"
     bashio::log.notice "Installed Pleje custom integration v${bundled_version} to ${TARGET_DIR}. Restart Home Assistant to load it for the first time."
     exit 0
 fi
 
-installed_version="$(jq -r '.version // "0.0.0"' "${TARGET_DIR}/manifest.json")"
+# Leave incomplete or unrelated installations intact. A broken optional
+# integration must not prevent the app and its database from starting.
+if [[ ! -f "${TARGET_DIR}/manifest.json" ]] ||
+    ! installed_version="$(jq -er 'select(.domain == "pleje") | .version | strings | select(length > 0)' \
+        "${TARGET_DIR}/manifest.json" 2>/dev/null)"; then
+    bashio::log.warning "Cannot identify the integration in ${TARGET_DIR}. Check its manifest.json before restarting the app. Leaving the directory unchanged."
+    exit 0
+fi
 
 # Returns 0 if bundled > installed, 1 otherwise.
 if node -e '
@@ -48,7 +54,7 @@ process.exit(1);
     tmp_dir="${TARGET_BASE}/.pleje.install.$$"
     old_dir="${TARGET_BASE}/.pleje.old.$$"
     rm -rf "${tmp_dir}" "${old_dir}"
-    cp -a "${SRC_DIR}" "${tmp_dir}"
+    cp -a "${SRC_DIR}" "${tmp_dir}" || { rm -rf "${tmp_dir}"; exit 1; }
     mv "${TARGET_DIR}" "${old_dir}"
     if mv "${tmp_dir}" "${TARGET_DIR}"; then
         rm -rf "${old_dir}"

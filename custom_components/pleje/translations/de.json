@@ -29,7 +29,7 @@
         "data_description": {
           "connect_home_assistant": "Legt einen Benutzer „Pleje“ ohne Administratorrechte an. Er verschwindet zusammen mit dieser Integration.",
           "home_assistant_url": "Unter dieser Adresse muss Pleje Home Assistant erreichen.",
-          "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen.",
+          "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen. Läuft nur Pleje als Home-Assistant-App, richte dort zuerst den direkten Zugriff ein. Läuft nur Styr als App, verbinde die beiden stattdessen in Pleje, mit der direkten Adresse von Styr.",
           "styr_entry": "Der Haushalt, dessen Vorrat und Einkaufsliste Pleje benutzen soll."
         }
       },
@@ -57,30 +57,37 @@
       }
     },
     "error": {
+      "app_cannot_connect": "Die App Pleje antwortet nicht. Prüf, ob sie läuft, und versuch es noch einmal.",
       "cannot_connect": "Pleje antwortet nicht. Prüfe Adresse und Netzwerk.",
       "invalid_auth": "Pleje hat den Schlüssel abgelehnt.",
       "insufficient_scope": "Dieser Schlüssel darf nur lesen. Nimm einen, der in Pleje „alles“ darf.",
       "invalid_url": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
+      "redirected": "Diese Adresse leitet weiter. Gib die Adresse ein, zu der sie führt, meist mit https statt http. Führt sie zu einer Anmeldeseite vor Pleje, nimm eine Adresse ohne diese Seite.",
+      "redirected_reauth": "Die Adresse von Pleje leitet weiter. Trag unter „Neu konfigurieren“ die Adresse ein, zu der sie führt, meist mit https statt http.",
       "not_pleje": "Unter dieser Adresse gibt es kein Pleje, oder es ist zu alt für diese Integration.",
       "unknown": "Unerwarteter Fehler. Einzelheiten stehen im Protokoll.",
       "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem neu an, der „alles“ darf.",
       "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
+      "styr_one_way": "Pleje ist mit Styr verbunden, aber Styr nicht mit Pleje. Erreicht Styr Pleje nicht, prüfe die Adresse von Pleje, den Port der App und origin. Versuche es erneut oder entferne das Häkchen, um fortzufahren. Pleje meldet: {reason}",
+      "styr_one_way_no_reason": "Pleje erreicht Styr, aber Styr erreicht Pleje nicht. Prüfe die Adresse von Pleje. Läuft Pleje als App und Styr in Docker, gib in der App einen Port frei und setze origin. Versuche es erneut oder entferne das Häkchen, um fortzufahren.",
       "styr_not_found": "Pleje erreicht Styr nicht unter der Adresse, die Home Assistant benutzt. Nimm das Häkchen weg, um das zu überspringen, und verbinde die beiden stattdessen in Pleje.",
       "styr_conflict": "Pleje ist schon mit einem anderen Styr verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "styr_failed": "Pleje hat die Verbindung mit Styr nicht angenommen. Nimm das Häkchen weg, um das zu überspringen."
     },
     "abort": {
       "already_configured": "Dieser Pleje-Server ist schon eingerichtet.",
-      "cannot_connect": "Die gefundene Pleje-App antwortet nicht.",
-      "invalid_auth": "Die gefundene Pleje-App hat einen ungültigen Schlüssel gemeldet.",
+      "cannot_connect": "Die gefundene Pleje-App antwortet nicht. Läuft sie wieder, starte Home Assistant neu, um sie zu finden.",
+      "invalid_auth": "Die gefundene Pleje-App hat einen ungültigen Schlüssel gemeldet. Starte die App neu, dann meldet sie einen neuen.",
       "insufficient_scope": "Die gefundene Pleje-App hat einen Schlüssel mit zu wenig Rechten gemeldet.",
       "not_pleje": "Die gefundene App ist nicht Pleje, oder sie ist zu alt für diese Integration.",
+      "redirected": "Die gefundene Pleje-App leitet an eine andere Adresse weiter.",
+      "instance_changed": "Unter dieser Adresse läuft inzwischen ein anderes Pleje. Starte Home Assistant neu, um es zu finden.",
       "unknown": "Unerwarteter Fehler. Einzelheiten stehen im Protokoll.",
       "reauth_successful": "Pleje hat den neuen Schlüssel angenommen.",
       "reconfigure_successful": "Die Verbindung zu Pleje ist geändert.",
-      "wrong_instance": "Unter dieser Adresse läuft ein anderes Pleje. Richte es als neuen Eintrag ein."
+      "wrong_instance": "Unter dieser Adresse läuft ein anderes Pleje, zum Beispiel nach einer Neuinstallation. Richte es als neuen Eintrag ein. Gibt es das bisherige nicht mehr, lösche diesen Eintrag."
     }
   },
   "options": {
@@ -117,7 +124,7 @@
         "data_description": {
           "connect_home_assistant": "Legt einen Benutzer „Pleje“ ohne Administratorrechte an. Er verschwindet zusammen mit dieser Integration.",
           "home_assistant_url": "Unter dieser Adresse muss Pleje Home Assistant erreichen.",
-          "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen.",
+          "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen. Läuft nur Pleje als Home-Assistant-App, richte dort zuerst den direkten Zugriff ein. Läuft nur Styr als App, verbinde die beiden stattdessen in Pleje, mit der direkten Adresse von Styr.",
           "styr_entry": "Der Haushalt, dessen Vorrat und Einkaufsliste Pleje benutzen soll."
         }
       }
@@ -130,6 +137,8 @@
       "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
+      "styr_one_way": "Pleje ist mit Styr verbunden, aber Styr nicht mit Pleje. Erreicht Styr Pleje nicht, prüfe die Adresse von Pleje, den Port der App und origin. Versuche es erneut oder entferne das Häkchen, um fortzufahren. Pleje meldet: {reason}",
+      "styr_one_way_no_reason": "Pleje erreicht Styr, aber Styr erreicht Pleje nicht. Prüfe die Adresse von Pleje. Läuft Pleje als App und Styr in Docker, gib in der App einen Port frei und setze origin. Versuche es erneut oder entferne das Häkchen, um fortzufahren.",
       "styr_not_found": "Pleje erreicht Styr nicht unter der Adresse, die Home Assistant benutzt. Nimm das Häkchen weg, um das zu überspringen, und verbinde die beiden stattdessen in Pleje.",
       "styr_conflict": "Pleje ist schon mit einem anderen Styr verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "styr_failed": "Pleje hat die Verbindung mit Styr nicht angenommen. Nimm das Häkchen weg, um das zu überspringen."

@@ -91,6 +91,10 @@ async def test_setup_device_and_unload(
         (None, "local_pleje", "homeassistant://app/local_pleje"),
         (None, None, BASE_URL),
         ("kaputt", None, BASE_URL),
+        # Without its public address, Pleje names itself like this
+        ("http://localhost:3100", None, BASE_URL),
+        ("http://127.0.0.1:3100", None, BASE_URL),
+        ("http://[::1]:3100", None, BASE_URL),
     ],
 )
 async def test_configuration_url(

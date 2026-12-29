@@ -249,6 +249,8 @@ async def test_skip(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) ->
 @pytest.mark.parametrize(
     ("answer", "error"),
     [
+        ({"json": {**CONNECTED, "gegenseitig": False}}, "home_assistant_failed"),
+        ({"json": {"app": "pleje"}}, "home_assistant_failed"),
         ({"status": 422, "json": {"fehler": "x"}}, "home_assistant_not_found"),
         ({"status": 409, "json": {"fehler": "x"}}, "home_assistant_conflict"),
         ({"status": 403, "json": {"fehler": "x"}}, "connect_not_allowed"),
@@ -347,7 +349,6 @@ async def test_styr_error_comes_first(
 async def test_styr_is_not_connected_twice(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,
-    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Test Styr disappears from the form once it is connected."""
     add_styr(hass)
@@ -355,7 +356,7 @@ async def test_styr_is_not_connected_twice(
 
     async def _answer(method: str, url: Any, data: dict[str, Any]) -> AiohttpClientMockResponse:
         if data["app"] == "styr":
-            return AiohttpClientMockResponse(method, url, json={**CONNECTED, "gegenseitig": False})
+            return AiohttpClientMockResponse(method, url, json=CONNECTED)
         return AiohttpClientMockResponse(method, url, status=422, json={"fehler": "Kein HA"})
 
     aioclient_mock.post(VERBUND_URL, side_effect=_answer)
@@ -371,7 +372,62 @@ async def test_styr_is_not_connected_twice(
     )
     assert result["errors"] == {CONF_HOME_ASSISTANT_URL: "home_assistant_not_found"}
     assert CONF_CONNECT_STYR not in suggested(result)
-    assert "Styr does not know Pleje" in caplog.text
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_one_way_styr_can_be_retried_or_skipped(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A Docker peer may not reach the Supervisor hostname for the return trip."""
+    add_styr(hass)
+    info = features(styr=True)
+    state = connections(info)
+    state["styr"]["gegenseitig"] = False
+    aioclient_mock.get(f"{BASE_URL}/api/v1/info", json=info)
+    aioclient_mock.get(VERBUND_URL, json=state)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_USER},
+        data={CONF_URL: BASE_URL, CONF_API_KEY: API_KEY},
+    )
+    assert result["step_id"] == "connect"
+    aioclient_mock.post(VERBUND_URL, json={**CONNECTED, "gegenseitig": False})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_CONNECT_STYR: True}
+    )
+    assert result["errors"] == {CONF_CONNECT_STYR: "styr_one_way_no_reason"}
+    assert requests(aioclient_mock, "POST", "/verbund")[0]["ersetzen"] is False
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_CONNECT_STYR: False}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert len(requests(aioclient_mock, "POST", "/verbund")) == 1
+
+
+@pytest.mark.usefixtures("disable_sse")
+@pytest.mark.parametrize("through_options", [False, True])
+async def test_one_way_styr_says_why(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, through_options: bool
+) -> None:
+    """Test both forms pass on why Styr does not know Pleje."""
+    add_styr(hass)
+    if through_options:
+        entry = make_entry()
+        await setup_entry(hass, aioclient_mock, entry, info=features(styr=False))
+        manager: Any = hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id)
+        form = await manager.async_configure(menu["flow_id"], {"next_step_id": "connect"})
+    else:
+        manager = hass.config_entries.flow
+        form = await open_connect(hass, aioclient_mock, features(styr=False))
+    assert form["step_id"] == "connect"
+
+    reason = "Styr ist schon mit einem anderen Pleje verbunden."
+    answer = {**CONNECTED, "gegenseitig": False, "grund": reason}
+    aioclient_mock.post(VERBUND_URL, json=answer)
+    result = await manager.async_configure(form["flow_id"], {CONF_CONNECT_STYR: True})
+    assert result["errors"] == {CONF_CONNECT_STYR: "styr_one_way"}
+    assert result["description_placeholders"] == {"reason": reason}
 
 
 @pytest.mark.usefixtures("mock_setup_entry")
@@ -379,33 +435,111 @@ async def test_choose_between_two_styr_households(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """Test the user decides which Styr belongs to this Pleje."""
-    first = add_styr(hass, "Styr (Zuhause)")
-    second = add_styr(
+    old = add_styr(hass, "Styr (Zuhause)")
+    new = add_styr(
         hass,
         "Styr (Ferienhaus)",
         data={CONF_URL: "http://styr2.example.net", CONF_API_KEY: "styr_2"},
     )
     result = await open_connect(hass, aioclient_mock, features(styr=False))
-    assert suggested(result) == {CONF_CONNECT_STYR: True, CONF_STYR_ENTRY: first.entry_id}
+    assert suggested(result) == {CONF_CONNECT_STYR: True, CONF_STYR_ENTRY: new.entry_id}
 
     aioclient_mock.post(VERBUND_URL, json=CONNECTED)
     result = dict(
         await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_CONNECT_STYR: True, CONF_STYR_ENTRY: second.entry_id}
+            result["flow_id"], {CONF_CONNECT_STYR: True, CONF_STYR_ENTRY: old.entry_id}
         )
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     [body] = requests(aioclient_mock, "POST", "/verbund")
-    assert body["url"] == "http://styr2.example.net"
-    assert body["schluessel"] == "styr_2"
+    assert body["url"] == old.data[CONF_URL]
+    assert body["schluessel"] == old.data[CONF_API_KEY]
 
 
 @pytest.mark.usefixtures("mock_setup_entry")
-async def test_app_uses_the_supervisor_network(
+async def test_a_reinstalled_styr_is_the_one_to_connect(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
+    """Test an entry whose key was rejected is not offered.
+
+    After a reinstallation it stays loaded until Home Assistant restarts, right next
+    to the entry that works, and both have the same name.
+    """
+    add_styr(hass, "Styr")
+    gone = add_styr(hass, "Styr", data={CONF_URL: "http://styr", CONF_API_KEY: "styr_gone"})
+    with patch.object(
+        type(gone),
+        "async_get_active_flows",
+        lambda entry, _hass, sources: ["flow"] if entry is gone and "reauth" in sources else [],
+    ):
+        result = await open_connect(hass, aioclient_mock, features(styr=False))
+    # One is left, so there is nothing to choose from
+    assert suggested(result) == {CONF_CONNECT_STYR: True}
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_docker_with_styr_app_is_opt_in(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A Docker peer cannot normally use the internal Styr app hostname."""
+    add_styr(hass, source=config_entries.SOURCE_HASSIO)
+    result = await open_connect(hass, aioclient_mock, features(styr=False))
+    assert suggested(result) == {CONF_CONNECT_STYR: False}
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+@pytest.mark.parametrize(
+    ("status", "managed"),
+    [
+        ({"fest": True, "url": "http://supervisor-api/core"}, True),
+        ({"url": "http://supervisor/core"}, True),
+        ({"url": "http://supervisor/core/"}, True),
+        ({"url": "http://homeassistant:8123"}, False),
+        ({"fest": False, "url": "http://supervisor/core"}, False),
+    ],
+)
+async def test_supervisor_outage_does_not_require_a_second_ha_user(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    status: dict[str, Any],
+    managed: bool,
+) -> None:
+    """Keep automatic HA access even if Core is still starting. Styr remains optional."""
+    add_styr(hass, source=config_entries.SOURCE_HASSIO)
+    info = features(styr=False)
+    state = connections(info, home_assistant="fehler")
+    state["home_assistant"].update(status)
+    app_url = "http://local-pleje:3000"
+    aioclient_mock.get(f"{app_url}/api/v1/info", json=info)
+    aioclient_mock.get(f"{app_url}/api/v1/verbund", json=state)
+    config = {"host": "local-pleje", "port": 3000, "api_key": API_KEY}
+    start = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_HASSIO},
+        data=HassioServiceInfo(config=config, name="Pleje", slug="local_pleje", uuid="1"),
+    )
+    result = await hass.config_entries.flow.async_configure(start["flow_id"], {})
+    fields = suggested(dict(result))
+    assert fields[CONF_CONNECT_STYR] is True
+    assert (CONF_CONNECT_HOME_ASSISTANT in fields) is not managed
+    assert (CONF_HOME_ASSISTANT_URL in fields) is not managed
+    if managed:
+        done = await hass.config_entries.flow.async_configure(
+            start["flow_id"], {CONF_CONNECT_STYR: False}
+        )
+        assert done["type"] is FlowResultType.CREATE_ENTRY
+        assert not await pleje_users(hass)
+        assert not requests(aioclient_mock, "POST", "/verbund")
+
+
+@pytest.mark.parametrize("styr_app", [False, True])
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_app_uses_the_supervisor_network(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, styr_app: bool
+) -> None:
     """Test the Pleje app is offered an address that works between containers."""
-    info = features(home_assistant=False)
+    add_styr(hass, source=config_entries.SOURCE_HASSIO if styr_app else config_entries.SOURCE_USER)
+    info = features(home_assistant=False, styr=False)
     aioclient_mock.get("http://local-pleje:3000/api/v1/info", json=info)
     aioclient_mock.get("http://local-pleje:3000/api/v1/verbund", json=connections(info))
     config = {"host": "local-pleje", "port": 3000, "api_key": API_KEY, "slug": "local_pleje"}
@@ -421,6 +555,7 @@ async def test_app_uses_the_supervisor_network(
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "connect"
     assert suggested(dict(result))[CONF_HOME_ASSISTANT_URL] == "http://homeassistant:8123"
+    assert suggested(dict(result))[CONF_CONNECT_STYR] is styr_app
 
 
 @pytest.mark.usefixtures("mock_setup_entry")
@@ -534,3 +669,110 @@ async def test_removing_the_entry_keeps_what_it_did_not_create(
     aioclient_mock.delete(f"{VERBUND_URL}/home_assistant", json={})
     await hass.config_entries.async_remove(entry.entry_id)
     assert await hass.auth.async_get_user(person.id) is person
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+@pytest.mark.parametrize("missing", ["home_assistant", "styr"])
+async def test_partial_connection_status_does_not_block_setup(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, missing: str
+) -> None:
+    """An incomplete response must not block adding Pleje or imply replacement."""
+    state = connections(features())
+    del state[missing]
+    aioclient_mock.get(VERBUND_URL, json=state)
+    result = await open_connect(hass, aioclient_mock, features())
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert not requests(aioclient_mock, "POST", "/verbund")
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+@pytest.mark.parametrize("styr_app", [False, True])
+@pytest.mark.parametrize("broken", [False, True])
+async def test_retry_return_path_in_fresh_app_setup(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, styr_app: bool, broken: bool
+) -> None:
+    """Retry the same App discovery without creating a second household or HA user."""
+    styr_url = "http://local-styr:3000" if styr_app else STYR_URL
+    add_styr(
+        hass,
+        source=config_entries.SOURCE_HASSIO if styr_app else config_entries.SOURCE_USER,
+        data={CONF_URL: styr_url, CONF_API_KEY: STYR_KEY},
+    )
+    info = features(home_assistant=False, styr=False)
+    app_url = "http://local-pleje:3000"
+    aioclient_mock.get(f"{app_url}/api/v1/info", json=info)
+    aioclient_mock.get(
+        f"{app_url}/api/v1/verbund", json=connections(info, styr="fehler" if broken else "aus")
+    )
+    config = {"host": "local-pleje", "port": 3000, "api_key": API_KEY}
+    discovery = HassioServiceInfo(config=config, name="Pleje", slug="local_pleje", uuid="1")
+    flow = hass.config_entries.flow
+    context: config_entries.ConfigFlowContext = {"source": config_entries.SOURCE_HASSIO}
+    start = await flow.async_init(DOMAIN, context=context.copy(), data=discovery)
+    flow_id = start["flow_id"]
+    await flow.async_configure(flow_id, {})
+    aioclient_mock.post(f"{app_url}/api/v1/verbund", json={**CONNECTED, "gegenseitig": False})
+    selection = {
+        CONF_CONNECT_STYR: True,
+        CONF_CONNECT_HOME_ASSISTANT: True,
+        CONF_HOME_ASSISTANT_URL: "http://homeassistant:8123",
+    }
+    failed = await flow.async_configure(flow_id, selection)
+    assert failed["errors"] == {CONF_CONNECT_STYR: "styr_one_way_no_reason"}
+    assert not await pleje_users(hass)
+    assert not hass.config_entries.async_entries(DOMAIN)
+    [first] = requests(aioclient_mock, "POST", "/verbund")
+    assert first["ersetzen"] is broken
+    assert first["url"] == styr_url
+    assert first["deine_url"] == app_url
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{app_url}/api/v1/info", json=info)
+    aioclient_mock.post(f"{app_url}/api/v1/verbund", json=CONNECTED)
+    result = await flow.async_configure(flow_id, selection)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    retry, ha = requests(aioclient_mock, "POST", "/verbund")
+    assert retry == {**first, "ersetzen": False}
+    assert ha["app"] == "home_assistant"
+    again = await flow.async_init(DOMAIN, context=context.copy(), data=discovery)
+    assert again["reason"] == "already_configured"
+    [entry] = hass.config_entries.async_entries(DOMAIN)
+    [user] = await pleje_users(hass)
+    assert entry.data[CONF_HA_USER_ID] == user.id
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_wrong_app_cannot_confirm_return_path(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Only Pleje can confirm that Styr knows it."""
+    add_styr(hass)
+    start = await open_connect(hass, aioclient_mock, features(styr=False))
+    aioclient_mock.post(VERBUND_URL, json={**CONNECTED, "app": "vink"})
+    result = await hass.config_entries.flow.async_configure(
+        start["flow_id"], {CONF_CONNECT_STYR: True}
+    )
+    assert result["errors"] == {CONF_CONNECT_STYR: "styr_failed"}
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_retry_keeps_selected_household(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Retrying without repeating the selector must not contact the first household."""
+    add_styr(hass, "Styr (Zuhause)")
+    selected = add_styr(
+        hass,
+        "Styr (Ferienhaus)",
+        data={CONF_URL: "http://styr2.example.net", CONF_API_KEY: "styr_2"},
+    )
+    start = await open_connect(hass, aioclient_mock, features(styr=False))
+    aioclient_mock.post(VERBUND_URL, json={**CONNECTED, "gegenseitig": False})
+    failed = await hass.config_entries.flow.async_configure(
+        start["flow_id"], {CONF_CONNECT_STYR: True, CONF_STYR_ENTRY: selected.entry_id}
+    )
+    assert failed["errors"] == {CONF_CONNECT_STYR: "styr_one_way_no_reason"}
+    await hass.config_entries.flow.async_configure(start["flow_id"], {CONF_CONNECT_STYR: True})
+    first, retry = requests(aioclient_mock, "POST", "/verbund")
+    assert retry == first
