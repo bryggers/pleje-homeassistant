@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+- After a restart of Home Assistant, its sensors and the task list are right again within about half a minute. Before, empty batteries could stay "unknown" for up to half an hour, and a task that counts something in Home Assistant could be missing for that long.
+
+There is nothing to set up. The fix is in Pleje itself, the integration has not changed. You don't have to restart Home Assistant for it.
+
 ## 0.5.1
 
 - The automation "Notify when an important task becomes overdue" from the README lists the right tasks. Before, the list was empty or one step behind, because the sensors were updated after the binary sensors.
