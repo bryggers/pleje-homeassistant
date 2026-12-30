@@ -456,6 +456,20 @@ async def test_choose_between_two_styr_households(
     assert body["schluessel"] == old.data[CONF_API_KEY]
 
 
+async def test_two_styr_households_without_a_name(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Test entries with the same title are told apart by their address."""
+    add_styr(hass, "Styr")
+    add_styr(hass, "Styr", data={CONF_URL: "http://styr2.example.net", CONF_API_KEY: "styr_2"})
+    result = await open_connect(hass, aioclient_mock, features(styr=False))
+    options = result["data_schema"].schema[CONF_STYR_ENTRY].config["options"]
+    assert {option["label"] for option in options} == {
+        f"Styr ({STYR_URL})",
+        "Styr (http://styr2.example.net)",
+    }
+
+
 @pytest.mark.usefixtures("mock_setup_entry")
 async def test_a_reinstalled_styr_is_the_one_to_connect(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker

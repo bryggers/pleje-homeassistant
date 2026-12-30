@@ -235,10 +235,17 @@ class ConnectStep:
             same_network = self._is_app == is_styr_app
             fields[vol.Required(CONF_CONNECT_STYR, default=same_network)] = BooleanSelector()
             if len(self._styr_entries) > 1:
+                titles = [entry.title for entry in self._styr_entries]
                 fields[vol.Required(CONF_STYR_ENTRY, default=selected.entry_id)] = SelectSelector(
                     SelectSelectorConfig(
                         options=[
-                            SelectOptionDict(value=entry.entry_id, label=entry.title)
+                            SelectOptionDict(
+                                value=entry.entry_id,
+                                # Two households without a name have the same title
+                                label=entry.title
+                                if titles.count(entry.title) == 1
+                                else f"{entry.title} ({entry.data[CONF_URL]})",
+                            )
                             for entry in self._styr_entries
                         ],
                         mode=SelectSelectorMode.DROPDOWN,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1
+
+- The automation "Notify when an important task becomes overdue" from the README lists the right tasks. Before, the list was empty or one step behind, because the sensors were updated after the binary sensors.
+- If you fill in only half of the options for OIDC, Pleje starts without OIDC and says so in the log. The sidebar works, signing in with a password stays off. Before, the whole app stayed down, and the sidebar only showed "502: Bad Gateway".
+- With two Styr in one Home Assistant, the setup of the integration shows their addresses if both have the same name.
+- Web Push names `https://github.com/bryggers/pleje` as the contact instead of your `origin`. Apple refuses every message if that name only exists at home, for example `https://nas.local:3100`.
+- At the direct address, you stay signed in for 90 days without opening Pleje. Before, it could end after 45.
+- After a power failure on a slow SD card, Pleje waits up to ten minutes for its database. Before, it gave up after one minute and stayed off.
+- If you get a Docker server later, the documentation shows how to move what is in Pleje there. Options and notifications are set up again.
+
 ## 0.5.0
 
 Updates Pleje from 0.3.0 to 0.5.0. The database is adjusted on the first start, and there is nothing to set up. Restart Home Assistant once afterward to load the new version of the integration.

@@ -14,7 +14,13 @@ just_restored=0
 
 bashio::log.info "Waiting for PostgreSQL 18 to accept connections..."
 ready=0
-for _ in $(seq 1 60); do
+# After a power failure this takes minutes on a slow SD card
+for _ in $(seq 1 600); do
+    # The finish script of PostgreSQL leaves this. The container only halts once we are done here
+    if [[ -e /run/postgres-exited ]]; then
+        bashio::log.fatal "PostgreSQL 18 does not start. The lines above say why."
+        exit 1
+    fi
     if su-exec postgres pg_isready -q -h /run/postgresql -U postgres; then
         ready=1
         break
@@ -23,7 +29,7 @@ for _ in $(seq 1 60); do
 done
 
 if [[ "${ready}" -ne 1 ]]; then
-    bashio::log.fatal "PostgreSQL 18 did not become ready within 60 seconds."
+    bashio::log.fatal "PostgreSQL 18 did not become ready within 10 minutes."
     exit 1
 fi
 

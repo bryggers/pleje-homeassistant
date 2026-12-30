@@ -19,7 +19,7 @@ configuration:
       Only the beginning with http:// or https://, host and port counts. The address of the sidebar does not work here.
   vapid_subject:
     name: Web Push contact (VAPID subject)
-    description: Optional contact URI for Web Push (for example mailto:admin@example.com or an https:// URL). Defaults to your HTTPS origin or https://github.com/bryggers/pleje.
+    description: Optional contact URI for Web Push (for example mailto:admin@example.com or an https:// URL). Defaults to https://github.com/bryggers/pleje.
   oidc_issuer:
     name: OIDC issuer URL
     description: Base URL of your OpenID Connect provider serving /.well-known/openid-configuration. Requires OIDC client ID.

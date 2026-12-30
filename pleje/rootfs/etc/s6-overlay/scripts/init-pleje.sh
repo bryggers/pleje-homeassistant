@@ -11,6 +11,7 @@ PGDATA="/data/postgres"
 BACKUP_DIR="/data/backup"
 DUMP_FILE="${BACKUP_DIR}/pleje.dump"
 
+rm -f /run/postgres-exited
 mkdir -p "${SECRETS_DIR}" "${BACKUP_DIR}" /run/postgresql
 chown root:pleje "${SECRETS_DIR}"
 chmod 0750 "${SECRETS_DIR}"

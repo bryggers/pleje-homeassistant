@@ -196,9 +196,9 @@ For a bug report, download the diagnostics from the menu of the integration. The
 
 ### Removal
 
-Delete the entry under **Settings > Devices & services > Pleje**. This also deletes the user "Pleje" and tells the server to forget Home Assistant. Then remove **Pleje** in the Marketplace, or delete the folder `custom_components/pleje`, and restart Home Assistant.
+Delete the entry under **Settings > Devices & services > Pleje**. This also deletes the user "Pleje" and tells the server to forget Home Assistant. If Pleje cannot be reached at that moment, disconnect Home Assistant there by hand. Then remove **Pleje** in the Marketplace, or delete the folder `custom_components/pleje`, and restart Home Assistant.
 
-A connection between Pleje and Styr stays, because both talk to each other directly. You can disconnect them in either app.
+A connection between Pleje and Styr stays, because both talk to each other directly. You can disconnect them in either app. If Home Assistant has set it up, it also ends when you revoke the key "Home Assistant" in Pleje. Then connect the two again in Pleje.
 
 ## Development
 

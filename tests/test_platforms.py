@@ -12,6 +12,7 @@ from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 from custom_components.pleje.const import (
     CONF_TODO_HORIZON,
     DOMAIN,
+    PLATFORMS,
     TODO_HORIZON_DUE_AND_SOON,
 )
 from custom_components.pleje.models import PlejeSseEvent
@@ -35,6 +36,7 @@ from homeassistant.const import (
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    Platform,
 )
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -102,6 +104,11 @@ async def update_item(hass: HomeAssistant, item: str, **changes: Any) -> None:
         target={ATTR_ENTITY_ID: TODO},
         blocking=True,
     )
+
+
+def test_sensors_come_first() -> None:
+    """Test sensors know the new values when a binary sensor starts an automation."""
+    assert PLATFORMS.index(Platform.SENSOR) < PLATFORMS.index(Platform.BINARY_SENSOR)
 
 
 async def test_todo_items(

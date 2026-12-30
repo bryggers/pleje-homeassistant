@@ -19,7 +19,7 @@ configuration:
       Es zählt nur der Anfang mit http:// oder https://, Host und Port. Die Adresse der Seitenleiste funktioniert hier nicht.
   vapid_subject:
     name: Web-Push-Kontakt (VAPID Subject)
-    description: Optionale Kontaktadresse für Web Push (z. B. mailto:admin@example.com oder eine https://-Adresse). Standard ist die HTTPS-Adresse oder https://github.com/bryggers/pleje.
+    description: Optionale Kontaktadresse für Web Push (z. B. mailto:admin@example.com oder eine https://-Adresse). Standard ist https://github.com/bryggers/pleje.
   oidc_issuer:
     name: OIDC-Anbieter (Issuer-URL)
     description: Adresse des OpenID-Connect-Anbieters mit /.well-known/openid-configuration. Erfordert eine OIDC-Client-ID.

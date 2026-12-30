@@ -72,10 +72,9 @@ if bashio::config.has_value 'vapid_subject'; then
     fi
 fi
 if [[ -z "${VAPID_SUBJECT:-}" && -n "${VAPID_PUBLIC_KEY:-}" ]]; then
-    case "${ORIGIN:-}" in
-        https://*) export VAPID_SUBJECT="${ORIGIN}" ;;
-        *) export VAPID_SUBJECT="https://github.com/bryggers/pleje" ;;
-    esac
+    # Not the origin: Apple refuses every message when that name only exists at
+    # home (nas.local, home.lan), and it does not need to know where Pleje runs.
+    export VAPID_SUBJECT="https://github.com/bryggers/pleje"
 fi
 
 # Home Assistant Ingress support.
@@ -114,14 +113,16 @@ export EIGENE_ADRESSE="http://${app_hostname:-$(hostname)}:3000"
 HA_APP_SLUG="$(pleje_self_info slug)"
 export HA_APP_SLUG
 
-# Optional OpenID Connect (OIDC) configuration.
-if bashio::config.has_value 'oidc_issuer'; then
+# Optional OpenID Connect (OIDC) configuration. With only half of it, Pleje would
+# not start at all. The sidebar works without it, so go on and say what is missing.
+# Passwords stay off, as they would with OIDC, unless local_accounts turns them on.
+if bashio::config.has_value 'oidc_issuer' && bashio::config.has_value 'oidc_client_id'; then
     OIDC_ISSUER="$(bashio::config 'oidc_issuer')"
-    export OIDC_ISSUER
-fi
-if bashio::config.has_value 'oidc_client_id'; then
     OIDC_CLIENT_ID="$(bashio::config 'oidc_client_id')"
-    export OIDC_CLIENT_ID
+    export OIDC_ISSUER OIDC_CLIENT_ID
+elif bashio::config.has_value 'oidc_issuer' || bashio::config.has_value 'oidc_client_id'; then
+    export LOKALE_KONTEN="${LOKALE_KONTEN:-aus}"
+    bashio::log.warning "Ignoring OIDC. It needs both oidc_issuer and oidc_client_id. Until then, sign in through the sidebar."
 fi
 if bashio::config.has_value 'oidc_client_secret'; then
     OIDC_CLIENT_SECRET="$(bashio::config 'oidc_client_secret')"

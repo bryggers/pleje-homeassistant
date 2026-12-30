@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG PLEJE_IMAGE=ghcr.io/bryggers/pleje:0.5.0
+ARG PLEJE_IMAGE=ghcr.io/bryggers/pleje:0.5.1
 ARG BUILD_FROM=ghcr.io/home-assistant/base:3.24
 
 FROM ${PLEJE_IMAGE} AS pleje
@@ -8,7 +8,7 @@ FROM ${PLEJE_IMAGE} AS pleje
 FROM ${BUILD_FROM}
 
 ARG BUILD_ARCH=amd64
-ARG BUILD_VERSION=0.5.0
+ARG BUILD_VERSION=0.5.1
 
 ENV NODE_ENV=production \
     TZ=Europe/Berlin
@@ -58,7 +58,7 @@ RUN chmod 0755 \
 
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10m --retries=3 \
     CMD ["curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:3000/gesundheit"]
 
 LABEL \

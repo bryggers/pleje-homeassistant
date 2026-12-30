@@ -11,13 +11,15 @@ MANUFACTURER: Final = "Pleje"
 # Value of "app" in GET /api/v1/info that identifies a Pleje server
 APP_PLEJE: Final = "pleje"
 
+# Sensors first: Home Assistant writes the states in this order. An automation that
+# starts with a binary sensor then finds the matching list, not the one from before.
 PLATFORMS: Final[list[Platform]] = [
+    Platform.SENSOR,
+    Platform.TODO,
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.CALENDAR,
     Platform.EVENT,
-    Platform.SENSOR,
-    Platform.TODO,
 ]
 
 # Shown in the forms, because translations must not contain addresses

@@ -96,6 +96,8 @@ Home Assistant hides most options without a value until you turn on **Show unuse
 
 The app is part of every Home Assistant backup. Before each one, it writes a consistent copy of its database, and after a restore it loads that copy on the next start. The database it replaces is kept until the app has started once more. If a backup breaks off halfway, the copy stays behind, but the app notices that it is outdated and leaves the database alone.
 
+If you get a Docker server later, a Home Assistant backup is enough to [move Pleje there](https://github.com/bryggers/pleje/blob/main/docs/installation.md#von-der-app-in-home-assistant-nach-docker) (in German). There is no way back into the app.
+
 ## Troubleshooting
 
 - **The integration is not discovered:** Restart Home Assistant once after the first start of the app. The log of the app says whether the integration was copied.
