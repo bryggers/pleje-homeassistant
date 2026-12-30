@@ -43,6 +43,12 @@ if bashio::config.has_value 'origin'; then
         }
     ')"; then
         export ORIGIN
+        # An https address means that a proxy sits in front. It names the device in this
+        # header. Without it, everyone shares one counter for wrong passwords, and a
+        # stranger who guesses would lock out the whole household.
+        if [[ "${ORIGIN}" == https://* ]]; then
+            export ADDRESS_HEADER=x-forwarded-for
+        fi
     else
         # The sidebar works without it, no reason to keep Pleje from starting.
         unset ORIGIN

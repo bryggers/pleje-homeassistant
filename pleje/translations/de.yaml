@@ -34,7 +34,7 @@ configuration:
     description: "Text auf dem Knopf „Mit … anmelden“ (Standard: SSO)."
   oidc_scopes:
     name: OIDC-Scopes
-    description: Durch Leerzeichen getrennte Scopes (muss „openid“ enthalten). Leer lässt „openid profile email“ sowie ggf. „offline_access“ nutzen.
+    description: Durch Leerzeichen getrennte Scopes (muss „openid“ enthalten). Leer heißt „openid profile email“, dazu „offline_access“ und bei erlaubten Gruppen „groups“, wenn der Anbieter es anbietet.
   oidc_registration:
     name: Kontoanlage über OIDC
     description: >-

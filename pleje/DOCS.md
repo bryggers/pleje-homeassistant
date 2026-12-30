@@ -40,7 +40,7 @@ Without an open port, Pleje is only reachable through Home Assistant. That is en
 - invitation links for people without a Home Assistant account.
 
 1. Under **Configuration > Network**, turn on **Show disabled ports** and assign a host port to `3000/tcp`.
-2. Put a reverse proxy with HTTPS in front of it that sends `X-Forwarded-Proto` and `X-Forwarded-Host`.
+2. Put a reverse proxy with HTTPS in front of it that sends `X-Forwarded-Proto`, `X-Forwarded-Host` and `X-Forwarded-For`. The last one tells Pleje who is guessing passwords. Without it, one stranger could lock out everyone.
 3. Under **Options**, turn on **Show unused optional configuration options** and enter the public address as **Public origin URL (optional)** (`origin`).
 
 The page in the sidebar keeps working. Your account there has no password and

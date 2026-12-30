@@ -6,6 +6,10 @@ pleje_set_log_level() {
     if bashio::config.has_value 'log_level'; then
         level="$(bashio::config 'log_level')"
     fi
+    # With trace, bashio itself logs every option it reads, including passwords and keys.
+    if [[ "${level}" == "trace" ]]; then
+        level="debug"
+    fi
     bashio::log.level "${level}"
 }
 

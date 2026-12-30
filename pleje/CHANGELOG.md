@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.3
+
+- If a connection was broken and you repaired it, Pleje kept showing the error for half a minute. Now it shows the change right away.
+- Signing in with OIDC works with Authelia without extra settings on the client. If you fill in the allowed groups, Pleje now asks for them. With Authelia and Pocket ID you had to add `groups` to the scopes before.
+- Behind a reverse proxy, 20 wrong passwords from anywhere locked the sign-in for everyone. With `origin` on https, Pleje now counts per device. Your proxy has to send `X-Forwarded-For`.
+- A new password also stops the notifications on all other devices. Before, they kept arriving there.
+- If you removed someone while one of their requests was still running, they could invite themselves back. That no longer works.
+- Without signing in, Pleje accepts at most 100 kB. If it can be reached from the internet, large requests could make it crash before.
+- With `log_level: trace`, passwords and keys no longer end up in the log.
+- The [full list](https://github.com/bryggers/pleje/blob/main/docs/aenderungsverlauf.md) is in German.
+
+There is nothing to set up. If you use the integration, only one sentence in its setup has changed.
+
 ## 0.5.2
 
 - After a restart of Home Assistant, its sensors and the task list are right again within about half a minute. Before, empty batteries could stay "unknown" for up to half an hour, and a task that counts something in Home Assistant could be missing for that long.
