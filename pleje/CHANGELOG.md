@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5
+
+If you disconnect Pleje in Vink, Pleje stops using the old key. This prevents a false warning in Vink. After you disconnect an app in Pleje, it appears again under **Gefunden** without reloading the page.
+
+On the same Home Assistant, open **Apps** in Vink and select **Verbinden** next to Pleje. If both apps show the same number, select **Erlauben** in Pleje. Existing connections keep working.
+
 ## 0.5.4
 
 Pleje and Vink 0.6.5 or later can exchange keys automatically on the same Home Assistant. In Vink, open **Profilbild › Apps** and select **Verbinden** next to Pleje. If both apps show the same number, select **Erlauben** in Pleje.
