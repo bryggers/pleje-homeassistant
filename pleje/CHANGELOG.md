@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4
+
+Pleje and Vink 0.6.5 or later can exchange keys automatically on the same Home Assistant. In Vink, open **Profilbild › Apps** and select **Verbinden** next to Pleje. If both apps show the same number, select **Erlauben** in Pleje.
+
+The Pleje port can stay closed. Existing connections keep working. You do not need to restart Home Assistant to use this feature.
+
 ## 0.5.3
 
 - If a connection was broken and you repaired it, Pleje kept showing the error for half a minute. Now it shows the change right away.

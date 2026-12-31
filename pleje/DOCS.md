@@ -29,6 +29,16 @@ The app may use the API of Home Assistant, so there is nothing to connect:
 
 If you use [Styr](https://github.com/sty-re/styr-homeassistant) as well, connect the two in either app or while setting up the integration. Pleje then knows which batteries are in stock and puts missing ones on the shopping list.
 
+## Connect Vink
+
+If [Vink](https://github.com/bryggers/vink-homeassistant) runs on the same Home Assistant, you can get alerts for important overdue tasks. Use Pleje 0.5.4 and Vink 0.6.5 or later. You can leave the Pleje port closed.
+
+1. In Vink, select your profile picture, then **Apps**. Under **Gefunden**, select **Verbinden** next to Pleje.
+2. Open Pleje in the Home Assistant sidebar. Compare the two-digit numbers.
+3. If they match and you started the request, select **Erlauben** in Pleje. Otherwise select **Nicht erlauben**.
+
+The apps exchange keys after you approve. If Vink asks you for a key, update both apps and try again.
+
 ## Direct access
 
 Without an open port, Pleje is only reachable through Home Assistant. That is enough for most people. You need direct access for

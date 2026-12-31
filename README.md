@@ -21,6 +21,8 @@ Without the button: under **Settings > Apps > App store**, open the menu (⋮), 
 
 Pleje reads devices, meter values, calendars, batteries, and the weather through the Supervisor, so there is nothing to connect. The app also installs the integration. Restart Home Assistant once, and it is listed as discovered under **Settings > Devices & services**.
 
+If [Vink](https://github.com/bryggers/vink-homeassistant) runs on the same Home Assistant, [connect it to Pleje](pleje/DOCS.md#connect-vink) to get alerts for overdue tasks. Compare the numbers in the two apps and approve the request in Pleje. The apps exchange keys automatically.
+
 Options, direct access from your phone, and backups are described in the [documentation of the app](pleje/DOCS.md).
 
 ## The integration
@@ -216,6 +218,8 @@ pytest -n auto --cov
 Pleje ist eine selbst gehostete App für die Pflege von Haus und Technik: was wann zu warten ist, welche Batterien schwach werden und welches Material fehlt. Hier liegen die App für Home Assistant und die Integration, beide mit deutscher Oberfläche.
 
 **Als App:** Läuft Home Assistant OS, installierst du Pleje über den Knopf oben direkt dort, mit eigener Datenbank und einer Seite in der Seitenleiste. Schalte dort **In Seitenleiste anzeigen** ein und starte die App. Zählerstände, Kalender, Batterien und Wetter sind sofort da, und Pleje schlägt vor, welche Geräte es übernehmen kann. Danach Home Assistant einmal neu starten und die entdeckte Integration bestätigen.
+
+Läuft [Vink](https://github.com/bryggers/vink-homeassistant) auf demselben Home Assistant, tippe in Vink unter **Profilbild › Apps** bei Pleje auf **Verbinden**. Zeigen beide Apps dieselbe Zahl, tippe in Pleje auf **Erlauben**. Die Apps tauschen ihre Schlüssel selbst aus. Der Pleje-Port kann geschlossen bleiben.
 
 **Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
 
