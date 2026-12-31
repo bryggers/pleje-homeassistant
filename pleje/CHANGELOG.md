@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6
+
+- If Styr or Vink was still starting when you opened settings, reopen settings once both apps are running. Pleje looks again right away instead of waiting a minute.
+- If you disconnect Pleje in Styr or Vink, **Verbinden** reappears in Pleje even if you leave settings open.
+- Pleje rejects requests with a malformed Bearer header even when you are signed in.
+
 ## 0.5.5
 
 If you disconnect Pleje in Vink, Pleje stops using the old key. This prevents a false warning in Vink. After you disconnect an app in Pleje, it appears again under **Gefunden** without reloading the page.
