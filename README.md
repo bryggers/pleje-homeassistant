@@ -23,6 +23,8 @@ Pleje reads devices, meter values, calendars, batteries, and the weather through
 
 If [Vink](https://github.com/bryggers/vink-homeassistant) runs on the same Home Assistant, [connect it to Pleje](pleje/DOCS.md#connect-vink) to get alerts for overdue tasks. Compare the numbers in the two apps and approve the request in Pleje. The apps exchange keys automatically.
 
+If you see **Update available** without an **Update** button just after installing Pleje, restart Home Assistant once. Then open **Settings > Apps > Pleje** again. Select **Update** and keep a backup of the previous version.
+
 Options, direct access from your phone, and backups are described in the [documentation of the app](pleje/DOCS.md).
 
 ## The integration
@@ -220,6 +222,8 @@ Pleje ist eine selbst gehostete App für die Pflege von Haus und Technik: was wa
 **Als App:** Läuft Home Assistant OS, installierst du Pleje über den Knopf oben direkt dort, mit eigener Datenbank und einer Seite in der Seitenleiste. Schalte dort **In Seitenleiste anzeigen** ein und starte die App. Zählerstände, Kalender, Batterien und Wetter sind sofort da, und Pleje schlägt vor, welche Geräte es übernehmen kann. Danach Home Assistant einmal neu starten und die entdeckte Integration bestätigen.
 
 Läuft [Vink](https://github.com/bryggers/vink-homeassistant) auf demselben Home Assistant, tippe in Vink unter **Profilbild › Apps** bei Pleje auf **Verbinden**. Zeigen beide Apps dieselbe Zahl, tippe in Pleje auf **Erlauben**. Die Apps tauschen ihre Schlüssel selbst aus. Der Pleje-Port kann geschlossen bleiben.
+
+Steht gleich nach der Installation **Update verfügbar**, aber **Aktualisieren** fehlt, starte Home Assistant einmal neu. Öffne **Einstellungen › Apps › Pleje** erneut. Tippe auf **Aktualisieren** und schalte **Backup der letzten Version behalten** ein.
 
 **Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
 
