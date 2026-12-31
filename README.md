@@ -133,6 +133,8 @@ All details from Pleje are attributes of the event entity. The same data is fire
 
 With more than one Pleje server, also set `entry_id`. The responses contain the fields of the Pleje API, which are in German. If a name is ambiguous, the action fails and lists all matches with their IDs.
 
+[Hus](https://github.com/bryggers/hus) uses `pleje.get_tasks` and `pleje.get_material` to show tasks and supplies on the device page. When you check off a task in Hus, it calls `pleje.complete_task`. If you undo it, Hus calls `pleje.undo_completion`.
+
 ### Assist
 
 These sentences work with the assistant built into Home Assistant, in English and German:
