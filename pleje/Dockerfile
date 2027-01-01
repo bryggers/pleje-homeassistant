@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG PLEJE_IMAGE=ghcr.io/bryggers/pleje:0.5.7
+ARG PLEJE_IMAGE=ghcr.io/bryggers/pleje:0.5.8
 ARG BUILD_FROM=ghcr.io/home-assistant/base:3.24
 
 FROM ${PLEJE_IMAGE} AS pleje
@@ -8,7 +8,7 @@ FROM ${PLEJE_IMAGE} AS pleje
 FROM ${BUILD_FROM}
 
 ARG BUILD_ARCH=amd64
-ARG BUILD_VERSION=0.5.7
+ARG BUILD_VERSION=0.5.8
 
 ENV NODE_ENV=production \
     TZ=Europe/Berlin

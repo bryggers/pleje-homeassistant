@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.8
+
+New connections start with read access. Allow changes, names, costs and notes separately in Pleje under **Einstellungen › Schlüssel**. Existing connections keep their permissions.
+
+- See what is due or completed today, the next due date, missing supplies, pending deliveries and devices that need maintenance.
+- Ask Assist about today, this week or overdue tasks. Enable individual device and task sensors as needed.
+- Use a separate read-only account for measurements and weather in Home Assistant.
+
 ## 0.5.7
 
 - If you run Pleje 0.5.7 or later in Docker, enter its address in Home Assistant and leave the API key blank. Open the link, compare the six-digit number in both apps and approve the connection in Pleje. Confirm in Home Assistant within five minutes.
