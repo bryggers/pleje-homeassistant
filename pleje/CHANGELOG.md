@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7
+
+- If you run Pleje 0.5.7 or later in Docker, enter its address in Home Assistant and leave the API key blank. Open the link, compare the six-digit number in both apps and approve the connection in Pleje. Confirm in Home Assistant within five minutes.
+
 ## 0.5.6
 
 - If Styr or Vink was still starting when you opened settings, reopen settings once both apps are running. Pleje looks again right away instead of waiting a minute.
