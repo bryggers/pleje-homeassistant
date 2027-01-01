@@ -22,7 +22,7 @@ PARALLEL_UPDATES = 0
 class PlejeBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Describe a Pleje binary sensor entity."""
 
-    is_on_fn: Callable[[PlejeCoordinator], bool]
+    is_on_fn: Callable[[PlejeCoordinator], bool | None]
 
 
 BINARY_SENSOR_DESCRIPTIONS: tuple[PlejeBinarySensorEntityDescription, ...] = (
@@ -46,6 +46,13 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[PlejeBinarySensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         is_on_fn=lambda coordinator: coordinator.sse_connected,
     ),
+    PlejeBinarySensorEntityDescription(
+        key="pleje_ha_connected",
+        translation_key="pleje_ha_connected",
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        is_on_fn=lambda coordinator: coordinator.data.today.ha_verbunden,
+    ),
 )
 
 
@@ -67,6 +74,6 @@ class PlejeBinarySensorEntity(PlejeEntity, BinarySensorEntity):
     entity_description: PlejeBinarySensorEntityDescription
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         """Return whether the binary sensor is active."""
         return self.entity_description.is_on_fn(self.coordinator)

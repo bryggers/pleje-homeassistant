@@ -14,7 +14,7 @@ from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, KIND_COMPLETED, SOURCE_SKIPPED
+from .const import DOMAIN, KIND_COMPLETED, SCOPE_READ, SOURCE_SKIPPED
 from .coordinator import PlejeConfigEntry, PlejePart
 from .entity import PlejeEntity
 from .errors import translated_errors
@@ -72,11 +72,18 @@ class PlejeTodoListEntity(PlejeEntity, TodoListEntity):
     them along with every change, and would otherwise fail to move a due date.
     """
 
-    _attr_supported_features = (
+    _write_features = (
         TodoListEntityFeature.UPDATE_TODO_ITEM
         | TodoListEntityFeature.SET_DUE_DATE_ON_ITEM
         | TodoListEntityFeature.SET_DESCRIPTION_ON_ITEM
     )
+
+    @property
+    def supported_features(self) -> TodoListEntityFeature:
+        """Show only read actions when the user has not enabled changes in Pleje."""
+        if self.coordinator.data.info.bereich == SCOPE_READ:
+            return TodoListEntityFeature(0)
+        return self._write_features
 
     @property
     def todo_items(self) -> list[TodoItem]:

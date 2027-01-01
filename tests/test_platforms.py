@@ -10,6 +10,8 @@ from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.pleje.const import (
+    CONF_DEVICE_SENSORS,
+    CONF_TASK_SENSORS,
     CONF_TODO_HORIZON,
     DOMAIN,
     PLATFORMS,
@@ -48,9 +50,12 @@ from .conftest import (
     BATTERIES_PAYLOAD,
     CALENDAR_PAYLOAD,
     COMPLETE_RESULT,
+    COMPLETIONS_PAYLOAD,
     INSTANCE_ID,
+    MATERIAL_PAYLOAD,
     TASK_OVERDUE,
     TASKS_PAYLOAD,
+    TODAY,
     TODAY_PAYLOAD,
     features,
     make_entry,
@@ -408,6 +413,199 @@ async def test_sensors(
         assert get_state(hass, f"binary_sensor.pleje_musterhaus_{key}").state == state
 
 
+async def test_today_and_device_counts(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, mock_config_entry: MockConfigEntry
+) -> None:
+    """Use Pleje's day, exclude skips, and count distinct device IDs."""
+    today = "2026-12-23"
+    due = task(40, "Prüfen", "woche", faellig_am=today, notiz="Private note")
+    same_name = task(
+        41, "Reinigen", "woche", faellig_am=today, geraet={"id": 71, "name": "Lüftung"}
+    )
+    undated = task(42, "Zähler prüfen", "ueberfaellig", geraet={"id": 72, "name": "Pumpe"})
+    completed, skipped, battery = COMPLETIONS_PAYLOAD["eintraege"]
+    await setup_entry(
+        hass,
+        aioclient_mock,
+        mock_config_entry,
+        heute={**TODAY_PAYLOAD, "heute": today},
+        aufgaben={
+            **TASKS_PAYLOAD,
+            "aufgaben": [*TASKS_PAYLOAD["aufgaben"], due, same_name, undated],
+        },
+        erledigt={
+            "eintraege": [
+                completed,
+                *({**item, "am": today} for item in (completed, skipped, battery)),
+            ],
+        },
+    )
+    due_state = get_state(hass, "sensor.pleje_musterhaus_tasks_due_today")
+    assert due_state.state == "2"
+    assert due_state.attributes["tasks"] == ["Prüfen (Lüftung)", "Reinigen (Lüftung)"]
+    done_state = get_state(hass, "sensor.pleje_musterhaus_tasks_completed_today")
+    assert done_state.state == "1"
+    assert done_state.attributes["tasks"] == ["Lager ölen (Lüftung)"]
+    devices = get_state(hass, "sensor.pleje_musterhaus_devices_needing_maintenance")
+    assert devices.state == "4"
+    assert devices.attributes["devices"] == ["Lüftung", "Kaffeemaschine", "Lüftung", "Pumpe"]
+    assert get_state(hass, "sensor.pleje_musterhaus_next_due_date").state == today
+
+
+@pytest.mark.parametrize("dated_task", [True, False])
+async def test_next_due_date_ignores_overdue_calendar_entries(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+    dated_task: bool,
+) -> None:
+    """Use actual due dates, even when the calendar moves overdue tasks to today."""
+    tasks = TASKS_PAYLOAD["aufgaben"] if dated_task else [TASK_OVERDUE]
+    await setup_entry(
+        hass, aioclient_mock, mock_config_entry, aufgaben={**TASKS_PAYLOAD, "aufgaben": tasks}
+    )
+    state = get_state(hass, "sensor.pleje_musterhaus_next_due_date")
+    assert state.state == ("2026-12-27" if dated_task else STATE_UNKNOWN)
+    assert state.attributes["device_class"] == "date"
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_material_sensors(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+    legacy: bool,
+) -> None:
+    """Count orders separately from shortages, including partially covered ones."""
+    filterset, descaler, oil = MATERIAL_PAYLOAD["material"]
+    material = [filterset, descaler, oil]
+    if not legacy:
+        material = [
+            {**filterset, "fehlt_insgesamt": 2},
+            {**descaler, "fehlt_insgesamt": 1},
+            {
+                **oil,
+                "fehlt_insgesamt": 0,
+                "unterwegs": [
+                    {"id": 7, "menge": 8, "bestellt_am": TODAY},
+                ],
+            },
+        ]
+    await setup_entry(hass, aioclient_mock, mock_config_entry, material={"material": material})
+    missing = get_state(hass, "sensor.pleje_musterhaus_missing_material")
+    assert missing.state == (STATE_UNKNOWN if legacy else "2")
+    assert missing.attributes["to_order"] == ["Filterset"]
+    assert missing.attributes["awaiting_delivery"] == ([] if legacy else ["Filterset", "Entkalker"])
+    deliveries = get_state(hass, "sensor.pleje_musterhaus_pending_deliveries")
+    assert deliveries.state == ("3" if legacy else "4")
+    assert deliveries.attributes["material"] == (
+        ["Filterset", "Entkalker"] if legacy else ["Filterset", "Entkalker", "Silikonöl"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("connected", "expected"), [(True, STATE_ON), (False, STATE_OFF), (None, STATE_UNKNOWN)]
+)
+async def test_pleje_ha_connection(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    connected: bool | None,
+    expected: str,
+) -> None:
+    """Report Pleje's connection to Home Assistant independently of SSE."""
+    today = dict(TODAY_PAYLOAD)
+    if connected is not None:
+        today["ha_verbunden"] = connected
+    await setup_entry(hass, aioclient_mock, mock_config_entry, heute=today)
+    entity_id = entity_registry.async_get_entity_id(
+        "binary_sensor", DOMAIN, f"{INSTANCE_ID}_pleje_ha_connected"
+    )
+    assert entity_id is not None
+    assert get_state(hass, entity_id).state == expected
+
+
+async def test_optional_sensors_follow_task_and_device_lifecycle(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Keep registry IDs through disappearance, renames, and newly discovered items."""
+    entry = make_entry(options={CONF_TASK_SENSORS: True, CONF_DEVICE_SENSORS: True})
+    material_only = {**MATERIAL_PAYLOAD["material"][0], "geraet": {"id": 80, "name": "Motor"}}
+    await setup_entry(
+        hass,
+        aioclient_mock,
+        entry,
+        material={"material": [material_only]},
+        geraete={"geraete": [{"id": 92, "name": "Ohne Aufgabe"}]},
+    )
+
+    def entity_id(key: str) -> str:
+        result = entity_registry.async_get_entity_id("sensor", DOMAIN, f"{INSTANCE_ID}_{key}")
+        assert result is not None, key
+        return result
+
+    async def refresh(tasks: list[dict[str, Any]]) -> None:
+        aioclient_mock.clear_requests()
+        mock_standard_endpoints(aioclient_mock, aufgaben={**TASKS_PAYLOAD, "aufgaben": tasks})
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+
+    task_id, device_id = entity_id("task_9"), entity_id("device_6")
+    overdue = get_state(hass, task_id)
+    assert overdue.state == "overdue"
+    assert overdue.attributes["task_id"] == 9
+    assert overdue.attributes["device_id"] == 6
+    assert overdue.attributes["due_date"] == "2026-12-16"
+    assert "notiz" not in overdue.attributes
+    assert "anleitung" not in overdue.attributes
+    assert get_state(hass, device_id).state == "overdue"
+    assert get_state(hass, entity_id("task_14")).state == "upcoming"
+    assert get_state(hass, entity_id("device_4")).state == "ok"
+    assert get_state(hass, entity_id("task_12")).state == "due"
+    assert get_state(hass, entity_id("device_80")).state == "ok"
+    assert get_state(hass, entity_id("device_92")).state == "ok"
+
+    await refresh([task(51, "Neue Pflege", "unbekannt", geraet={"id": 50, "name": "Tester"})])
+    assert get_state(hass, task_id).state == STATE_UNAVAILABLE
+    assert get_state(hass, device_id).state == STATE_UNAVAILABLE
+    assert get_state(hass, entity_id("task_51")).state == "schedule_unknown"
+    assert get_state(hass, entity_id("device_50")).state == "schedule_unknown"
+
+    await refresh(
+        [
+            {
+                **TASK_OVERDUE,
+                "titel": "Jetzt prüfen",
+                "geraet": {"id": 6, "name": "Ventilator"},
+                "stand": "woche",
+                "faellig_am": TODAY,
+                "tage": 0,
+            }
+        ]
+    )
+    assert entity_id("task_9") == task_id
+    assert entity_id("device_6") == device_id
+    assert get_state(hass, task_id).state == "due"
+    assert get_state(hass, task_id).attributes["title"] == "Jetzt prüfen"
+    current_device = get_state(hass, device_id)
+    assert current_device.state == "due"
+    assert current_device.attributes["device"] == "Ventilator"
+    assert current_device.attributes["friendly_name"] == "Pleje (Musterhaus) Ventilator"
+    assert current_device.attributes["next_due_date"] == TODAY
+    assert current_device.attributes["due_tasks"] == 1
+
+    hass.config_entries.async_update_entry(entry, options={CONF_DEVICE_SENSORS: True})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert get_state(hass, device_id).state == "due"
+    disabled_task = hass.states.get(task_id)
+    assert disabled_task is None or disabled_task.state == STATE_UNAVAILABLE
+    assert entity_id("task_9") == task_id
+
+
 async def test_sensors_without_anything_to_do(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, mock_config_entry: MockConfigEntry
 ) -> None:
@@ -472,6 +670,7 @@ async def test_disabled_by_default(
         ("binary_sensor", "overdue"),
         ("binary_sensor", "important_overdue"),
         ("binary_sensor", "sse_connected"),
+        ("binary_sensor", "pleje_ha_connected"),
         ("button", "batteries_to_shopping_list"),
         ("calendar", "maintenance"),
         ("event", "task_due"),
@@ -485,6 +684,12 @@ async def test_disabled_by_default(
         ("sensor", "batteries_low"),
         ("sensor", "batteries_silent"),
         ("sensor", "material_to_order"),
+        ("sensor", "tasks_due_today"),
+        ("sensor", "tasks_completed_today"),
+        ("sensor", "next_due_date"),
+        ("sensor", "missing_material"),
+        ("sensor", "pending_deliveries"),
+        ("sensor", "devices_needing_maintenance"),
         ("todo", "tasks"),
     }
 
@@ -592,3 +797,40 @@ async def test_two_instances(
     assert get_state(hass, "sensor.pleje_musterhaus_due_tasks").state == "3"
     assert get_state(hass, "sensor.pleje_ferienhaus_due_tasks").state == "3"
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, "other_due_tasks") is not None
+
+
+async def test_read_only_grant_shows_the_tasks_without_edit_controls(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, mock_config_entry: MockConfigEntry
+) -> None:
+    """The list remains readable with a read-only key, even when Styr is connected."""
+    await setup_entry(
+        hass, aioclient_mock, mock_config_entry, info={**features(styr=True), "bereich": "lesen"}
+    )
+    assert get_state(hass, TODO).attributes["supported_features"] == 0
+    assert (await get_items(hass))[0]["summary"] == "Filter tauschen"
+    assert get_state(hass, BUTTON).state == STATE_UNAVAILABLE
+
+
+async def test_ordered_purchase_is_no_longer_due(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, mock_config_entry: MockConfigEntry
+) -> None:
+    """Pleje retains the original date while a purchase is covered by an order."""
+    ordered = task(
+        45,
+        "Filter kaufen",
+        "spaeter",
+        art="vorlauf",
+        faellig_am=TODAY,
+        tage=0,
+        material={**TASK_OVERDUE["material"], "unterwegs": 1, "fehlt": 0},
+    )
+    await setup_entry(
+        hass,
+        aioclient_mock,
+        mock_config_entry,
+        aufgaben={**TASKS_PAYLOAD, "aufgaben": [ordered]},
+        heute={**TODAY_PAYLOAD, "naechste": ordered},
+    )
+    assert get_state(hass, "sensor.pleje_musterhaus_tasks_due_today").state == "0"
+    assert get_state(hass, "sensor.pleje_musterhaus_devices_needing_maintenance").state == "0"
+    assert get_state(hass, "sensor.pleje_musterhaus_next_due_date").state == STATE_UNKNOWN

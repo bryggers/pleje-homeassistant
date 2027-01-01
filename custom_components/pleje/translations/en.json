@@ -10,28 +10,28 @@
         },
         "data_description": {
           "url": "Address at which Home Assistant reaches Pleje, for example {example_url}",
-          "api_key": "Alternatively, create a key in Pleje under Einstellungen › Schlüssel. Set “Darf” to “alles”."
+          "api_key": "Leave this blank to choose permissions in Pleje. You can also use an existing key."
         }
       },
       "pair": {
         "title": "Approve the connection in Pleje",
-        "description": "[Open Pleje]({url}) and compare the number with **{user_code}**. Select **Erlauben** (allow) only if the numbers match. Then continue here.\n\nIf you use a different address in your browser, open Pleje there and enter the number under **Home Assistant**. It is valid for five minutes."
+        "description": "[Open Pleje]({url}) and compare the number with **{user_code}**. If the numbers match, choose your permissions and select **Erlauben** (allow). Then continue here.\n\nIf you use a different address in your browser, open Pleje there and enter the number under **Home Assistant**. It is valid for five minutes."
       },
       "hassio_confirm": {
         "title": "Pleje app found",
-        "description": "Do you want to set up {name} at {url}?"
+        "description": "Set up {name} at {url}? New connections start with read access. In Pleje, open Einstellungen › Schlüssel to allow changes or share personal details."
       },
       "connect": {
         "title": "Connect Pleje",
-        "description": "Pleje works better with a few connections. Untick whatever you do not want. You can make up for it later in the options.",
+        "description": "Choose any additional connections. You can also set them up later.",
         "data": {
-          "connect_home_assistant": "Pleje may read meter values, calendars, batteries, devices, and the weather from Home Assistant",
+          "connect_home_assistant": "Allow Pleje to read states in Home Assistant",
           "home_assistant_url": "Address of this Home Assistant",
           "connect_styr": "Connect Pleje and Styr with each other",
           "styr_entry": "Styr household"
         },
         "data_description": {
-          "connect_home_assistant": "Creates a user \"Pleje\" without administrator rights. It is removed together with this integration.",
+          "connect_home_assistant": "Pleje gets its own read-only account. It can read all states and attributes, devices and areas. Pleje uses these for batteries, meters, weather and selected calendars. Removing the integration deletes this account.",
           "home_assistant_url": "Pleje has to reach Home Assistant at this address.",
           "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list. If only Pleje runs as a Home Assistant app, set up direct access for it first. If only Styr does, connect the two in Pleje instead, with the direct address of Styr.",
           "styr_entry": "The household whose stock and shopping list Pleje should use."
@@ -44,7 +44,7 @@
           "api_key": "API key"
         },
         "data_description": {
-          "api_key": "Starts with pleje_ and should be allowed \"alles\" (everything) in Pleje."
+          "api_key": "The key starts with pleje_. A read-only key cannot make changes in Pleje."
         }
       },
       "reconfigure": {
@@ -64,13 +64,13 @@
       "app_cannot_connect": "The Pleje app does not answer. Check whether it is running, then try again.",
       "cannot_connect": "Pleje does not answer. Check the address and the network.",
       "invalid_auth": "Pleje rejected the API key.",
-      "insufficient_scope": "This API key may only read. Use one that is allowed \"alles\" (everything) in Pleje.",
+      "insufficient_scope": "Pleje denied access. Check this key in Pleje under Einstellungen › Schlüssel (settings, keys).",
       "invalid_url": "Enter a complete address that starts with http:// or https://.",
       "redirected": "This address redirects. Enter the address it leads to, usually with https instead of http. If it leads to a sign-in page in front of Pleje, use an address without that page.",
       "redirected_reauth": "The address of Pleje redirects. Under Reconfigure, enter the one it leads to, usually with https instead of http.",
       "not_pleje": "There is no Pleje at this address, or it is too old for this integration.",
       "unknown": "Unexpected error. The log has the details.",
-      "connect_not_allowed": "This API key may only read, so it cannot connect anything. Untick the box to skip this, or start over with a key that is allowed \"alles\" (everything).",
+      "connect_not_allowed": "This connection can only read. Allow changes in Pleje under Settings › Keys or skip this connection.",
       "home_assistant_not_found": "Pleje did not reach Home Assistant at this address. Change it, or untick the box to skip this.",
       "home_assistant_conflict": "Pleje is already connected to another Home Assistant. Disconnect it in Pleje first, or untick the box to skip this.",
       "home_assistant_failed": "Pleje did not accept the connection to Home Assistant. Untick the box to skip this.",
@@ -114,25 +114,29 @@
         "data": {
           "todo_horizon": "Tasks on the to-do list",
           "calendar_days": "Calendar preview (days)",
-          "polling_interval": "Update interval without live connection (seconds)"
+          "polling_interval": "Update interval without live connection (seconds)",
+          "task_sensors": "One sensor per task",
+          "device_sensors": "One sensor per device"
         },
         "data_description": {
           "todo_horizon": "Due means overdue or within seven days, soon means within 30 days.",
           "calendar_days": "How far ahead the calendar entity looks for its next event. The calendar itself always shows every date.",
-          "polling_interval": "Pleje reports changes right away. This interval only counts while the live connection is down."
+          "polling_interval": "Pleje reports changes right away. This interval only counts while the live connection is down.",
+          "task_sensors": "Show the status, due date and device for each task.",
+          "device_sensors": "Show the maintenance status and next due date of each device."
         }
       },
       "connect": {
         "title": "Connect Pleje",
-        "description": "Untick whatever you do not want.",
+        "description": "Choose any additional connections. You can also set them up later.",
         "data": {
-          "connect_home_assistant": "Pleje may read meter values, calendars, batteries, devices, and the weather from Home Assistant",
+          "connect_home_assistant": "Allow Pleje to read states in Home Assistant",
           "home_assistant_url": "Address of this Home Assistant",
           "connect_styr": "Connect Pleje and Styr with each other",
           "styr_entry": "Styr household"
         },
         "data_description": {
-          "connect_home_assistant": "Creates a user \"Pleje\" without administrator rights. It is removed together with this integration.",
+          "connect_home_assistant": "Pleje gets its own read-only account. It can read all states and attributes, devices and areas. Pleje uses these for batteries, meters, weather and selected calendars. Removing the integration deletes this account.",
           "home_assistant_url": "Pleje has to reach Home Assistant at this address.",
           "connect_styr": "Pleje then knows which batteries are in stock and can put missing ones on the shopping list. If only Pleje runs as a Home Assistant app, set up direct access for it first. If only Styr does, connect the two in Pleje instead, with the direct address of Styr.",
           "styr_entry": "The household whose stock and shopping list Pleje should use."
@@ -143,7 +147,7 @@
       "cannot_connect": "Pleje does not answer. Check the address and the network.",
       "invalid_auth": "Pleje rejected the API key.",
       "invalid_url": "Enter a complete address that starts with http:// or https://.",
-      "connect_not_allowed": "This API key may only read, so it cannot connect anything. Untick the box to skip this, or start over with a key that is allowed \"alles\" (everything).",
+      "connect_not_allowed": "This connection can only read. Allow changes in Pleje under Settings › Keys or skip this connection.",
       "home_assistant_not_found": "Pleje did not reach Home Assistant at this address. Change it, or untick the box to skip this.",
       "home_assistant_conflict": "Pleje is already connected to another Home Assistant. Disconnect it in Pleje first, or untick the box to skip this.",
       "home_assistant_failed": "Pleje did not accept the connection to Home Assistant. Untick the box to skip this.",
@@ -164,6 +168,9 @@
       },
       "sse_connected": {
         "name": "Live connection"
+      },
+      "pleje_ha_connected": {
+        "name": "Pleje connection to Home Assistant"
       }
     },
     "button": {
@@ -253,6 +260,112 @@
       },
       "material_to_order": {
         "name": "Material to order"
+      },
+      "tasks_due_today": {
+        "name": "Tasks due today",
+        "state_attributes": {
+          "tasks": {
+            "name": "Tasks"
+          }
+        }
+      },
+      "tasks_completed_today": {
+        "name": "Tasks completed today",
+        "state_attributes": {
+          "tasks": {
+            "name": "Tasks"
+          }
+        }
+      },
+      "next_due_date": {
+        "name": "Next due date"
+      },
+      "missing_material": {
+        "name": "Missing material",
+        "state_attributes": {
+          "to_order": {
+            "name": "To order"
+          },
+          "awaiting_delivery": {
+            "name": "Awaiting delivery"
+          }
+        }
+      },
+      "pending_deliveries": {
+        "name": "Pending deliveries",
+        "state_attributes": {
+          "material": {
+            "name": "Material"
+          }
+        }
+      },
+      "devices_needing_maintenance": {
+        "name": "Devices needing maintenance",
+        "state_attributes": {
+          "devices": {
+            "name": "Devices"
+          }
+        }
+      },
+      "task_detail": {
+        "state_attributes": {
+          "task_id": {
+            "name": "Task ID"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "device_id": {
+            "name": "Device ID"
+          },
+          "device": {
+            "name": "Device"
+          },
+          "due_date": {
+            "name": "Due date"
+          },
+          "days_left": {
+            "name": "Days left"
+          },
+          "last_completed": {
+            "name": "Last completed"
+          },
+          "important": {
+            "name": "Important"
+          }
+        },
+        "state": {
+          "overdue": "Overdue",
+          "due": "Due",
+          "upcoming": "Upcoming",
+          "later": "Later",
+          "schedule_unknown": "Schedule unknown"
+        }
+      },
+      "device_detail": {
+        "state_attributes": {
+          "device_id": {
+            "name": "Device ID"
+          },
+          "device": {
+            "name": "Device"
+          },
+          "due_tasks": {
+            "name": "Due tasks"
+          },
+          "tasks": {
+            "name": "Tasks"
+          },
+          "next_due_date": {
+            "name": "Next due date"
+          }
+        },
+        "state": {
+          "overdue": "Overdue",
+          "due": "Due",
+          "ok": "No maintenance due",
+          "schedule_unknown": "Schedule unknown"
+        }
       }
     },
     "todo": {
@@ -509,7 +622,7 @@
     },
     "auth_failed_scope": {
       "title": "The API key of {name} lacks rights",
-      "description": "The API key for Pleje at {url} may only read. Create one that is allowed \"alles\" (everything) in Pleje under Einstellungen › Schlüssel (settings, keys), and enter it under Settings > Devices & services > Pleje."
+      "description": "Pleje at {url} denied read access. Check this connection in Pleje under Einstellungen › Schlüssel (settings, keys)."
     },
     "instance_unreachable": {
       "title": "{name} cannot be reached",
@@ -521,7 +634,7 @@
       "message": "Pleje rejected the API key."
     },
     "insufficient_scope": {
-      "message": "The API key for Pleje may only read. Create one that is allowed \"alles\" (everything), and enter it through Reconfigure."
+      "message": "This connection is read-only. In Pleje, open Einstellungen › Schlüssel › Freigaben für Home Assistant and enable Änderungen in Pleje (allow changes) for this connection."
     },
     "cannot_connect": {
       "message": "Pleje does not answer."

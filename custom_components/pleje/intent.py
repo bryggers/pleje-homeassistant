@@ -1,7 +1,9 @@
 """Assist intent handlers and built-in sentences for Pleje."""
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, timedelta
+from enum import StrEnum
+from functools import partial
 from typing import TYPE_CHECKING, Final
 
 import probatio as vol
@@ -14,6 +16,7 @@ from .const import (
     DOMAIN,
     INTENT_COMPLETE_TASK,
     INTENT_WHAT_IS_DUE,
+    SCOPE_READ,
     STATUS_OVERDUE,
     STATUS_WEEK,
 )
@@ -28,22 +31,54 @@ if TYPE_CHECKING:
     from homeassistant.components.conversation import ConversationInput
 
 SLOT_TASK: Final = "task"
+SLOT_PERIOD: Final = "period"
 MAX_SPOKEN_TASKS: Final = 5
 
-SENTENCES_WHAT_IS_DUE: list[str] = [
-    # German
-    "was steht [gerade|heute|diese woche|im haus] (an der|in der|bei der) pflege an",
-    "was steht [gerade|heute|diese woche] im haus an pflege an",
-    "was (ist|steht) [gerade|heute|diese woche] in pleje (fällig|an)",
+
+class DuePeriod(StrEnum):
+    """The time scope of a maintenance query."""
+
+    TODAY = "today"
+    WEEK = "week"
+    OVERDUE = "overdue"
+
+
+_DUE_SENTENCE_TEMPLATES = (
+    "was steht{when} [im haus] (an der|in der|bei der) pflege an",
+    "was steht{when} im haus an pflege an",
+    "was (ist|steht){when} in pleje (fällig|an)",
     "welche (wartung|wartungen|pflege|wartungsaufgaben|pflegeaufgaben) "
-    "(ist|sind|steht|stehen) [gerade|heute|diese woche] (fällig|überfällig|an)",
-    "was muss [gerade|heute|diese woche] [im haus] (gewartet|gepflegt) werden",
-    # English
-    "what [home|house|household] maintenance is (due|overdue|pending) [today|this week]",
-    "(what|which) maintenance tasks are (due|overdue|pending) [today|this week]",
-    "what('s| is) (due|overdue|pending) in pleje [today|this week]",
-    "what needs (maintenance|servicing) [at home|in the house] [today|this week]",
-]
+    "(ist|sind|steht|stehen){when} (fällig|an)",
+    "was muss{when} [im haus] (gewartet|gepflegt) werden",
+)
+_DUE_SENTENCE_TEMPLATES_EN = (
+    "what [home|house|household] maintenance is (due|pending){when}",
+    "(what|which) maintenance tasks are (due|pending){when}",
+    "what('s| is) (due|pending) in pleje{when}",
+    "what needs (maintenance|servicing) [at home|in the house]{when}",
+)
+
+
+def _due_sentences(german: str, english: str) -> list[str]:
+    """Build the same question forms for a particular time scope."""
+    return [template.format(when=german) for template in _DUE_SENTENCE_TEMPLATES] + [
+        template.format(when=english) for template in _DUE_SENTENCE_TEMPLATES_EN
+    ]
+
+
+SENTENCES_WHAT_IS_DUE: dict[DuePeriod | None, list[str]] = {
+    None: _due_sentences(" [gerade]", ""),
+    DuePeriod.TODAY: _due_sentences(" heute", " today"),
+    DuePeriod.WEEK: _due_sentences(" diese woche", " this week"),
+    DuePeriod.OVERDUE: [
+        "was ist [gerade|heute|diese woche] [in pleje] überfällig",
+        "welche (wartung|wartungen|pflege|wartungsaufgaben|pflegeaufgaben) "
+        "(ist|sind|steht|stehen) [gerade|heute|diese woche] überfällig",
+        "what [home|house|household] maintenance is overdue [today|this week]",
+        "(what|which) maintenance tasks are overdue [today|this week]",
+        "what('s| is) overdue in pleje [today|this week]",
+    ],
+}
 
 SENTENCES_COMPLETE_TASK: list[str] = [
     # German
@@ -64,6 +99,11 @@ _PHRASES_DE: dict[str, str] = {
     "next": " Als Nächstes kommt {task}, in {days} Tagen.",
     "overdue": "Überfällig: {tasks}.",
     "due": "Fällig: {tasks}.",
+    "today": "Heute fällig: {tasks}.",
+    "week": "Diese Woche fällig: {tasks}.",
+    "nothing_today": "Heute ist keine Wartung fällig.",
+    "nothing_week": "Bis Sonntag ist keine Wartung fällig.",
+    "nothing_overdue": "Es ist keine Wartung überfällig.",
     "and": " und ",
     "or": " oder ",
     "more": "{count} weitere",
@@ -71,6 +111,10 @@ _PHRASES_DE: dict[str, str] = {
     "next_time": " Nächstes Mal: {when}.",
     "not_found": "Ich finde in Pleje keine Aufgabe „{name}“.",
     "which": "Welche Aufgabe meinst du: {tasks}?",
+    "read_only": (
+        "Ich darf nur lesen. Öffne in Pleje die Einstellungen und erlaube "
+        "beim Schlüssel für Home Assistant Änderungen in Pleje."
+    ),
     "no_access": "Der Schlüssel für Pleje erlaubt das nicht.",
     "no_answer": "Pleje antwortet gerade nicht.",
     "refused": "Pleje lehnt das ab: {reason}",
@@ -81,6 +125,11 @@ _PHRASES_EN: dict[str, str] = {
     "next": " Next up is {task}, in {days} days.",
     "overdue": "Overdue: {tasks}.",
     "due": "Due: {tasks}.",
+    "today": "Due today: {tasks}.",
+    "week": "Due this week: {tasks}.",
+    "nothing_today": "No maintenance is due today.",
+    "nothing_week": "No maintenance is due through Sunday.",
+    "nothing_overdue": "No maintenance is overdue.",
     "and": " and ",
     "or": " or ",
     "more": "{count} more",
@@ -88,6 +137,7 @@ _PHRASES_EN: dict[str, str] = {
     "next_time": " Next time: {when}.",
     "not_found": "I can't find a task called “{name}” in Pleje.",
     "which": "Which task do you mean: {tasks}?",
+    "read_only": "Pleje is read-only. Allow changes in Pleje under Settings, Keys.",
     "no_access": "The key for Pleje does not allow that.",
     "no_answer": "Pleje does not answer right now.",
     "refused": "Pleje refused: {reason}",
@@ -120,13 +170,43 @@ def _coordinators(hass: HomeAssistant) -> list[PlejeCoordinator]:
     return [entry.runtime_data for entry in entries]
 
 
+def _tasks_in_period(coordinator: PlejeCoordinator, period: DuePeriod) -> list[PlejeTask]:
+    """Select tasks relative to the date used by this Pleje instance."""
+    data = coordinator.data
+    today = data.today.heute
+    if period == DuePeriod.OVERDUE:
+        return [
+            task
+            for task in data.tasks.aufgaben
+            if (task.due_date < today if task.due_date else task.stand == STATUS_OVERDUE)
+        ]
+    end = today
+    if period == DuePeriod.WEEK:
+        day = date.fromisoformat(today)
+        end = (day + timedelta(days=6 - day.weekday())).isoformat()
+    return [
+        task
+        for task in data.tasks.aufgaben
+        if task.due_date is not None and today <= task.due_date <= end
+    ]
+
+
 @callback
-def async_say_what_is_due(hass: HomeAssistant, language: str) -> str:
+def async_say_what_is_due(
+    hass: HomeAssistant, language: str, period: DuePeriod | None = None
+) -> str:
     """Answer which maintenance tasks are due."""
     phrases = _phrases(language)
     coordinators = _coordinators(hass)
     if not coordinators:
         return phrases["not_connected"]
+
+    if period is not None:
+        matches = [task for item in coordinators for task in _tasks_in_period(item, period)]
+        if matches:
+            spoken = _spoken_list(matches, phrases, phrases["and"])
+            return phrases[period].format(tasks=spoken)
+        return phrases[f"nothing_{period}"]
 
     tasks = [task for item in coordinators for task in item.data.tasks.aufgaben]
     sentences = []
@@ -186,6 +266,8 @@ async def async_complete_by_speech(
         return phrases["which"].format(tasks=tasks), None
 
     coordinator, task = matches[0]
+    if coordinator.data.info.bereich == SCOPE_READ:
+        return phrases["read_only"], intent.IntentResponseErrorCode.FAILED_TO_HANDLE
     try:
         result = await coordinator.client.async_complete_task(task.id)
     except PlejeApiError as err:
@@ -216,11 +298,20 @@ class PlejeWhatIsDueIntentHandler(intent.IntentHandler):
     intent_type = INTENT_WHAT_IS_DUE
     description = "Answers which maintenance tasks in the house are due in Pleje"
 
+    @property
+    def slot_schema(self) -> dict[vol.Marker, object]:
+        """Accept an optional scope for custom sentences and other agents."""
+        return {vol.Optional(SLOT_PERIOD, description="today, week, or overdue"): vol.In(DuePeriod)}
+
     async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
         """Return the due tasks."""
+        slots = self.async_validate_slots(intent_obj.slots)
+        period = DuePeriod(slots[SLOT_PERIOD]["value"]) if SLOT_PERIOD in slots else None
         response = intent_obj.create_response()
         response.response_type = intent.IntentResponseType.QUERY_ANSWER
-        response.async_set_speech(async_say_what_is_due(intent_obj.hass, intent_obj.language))
+        response.async_set_speech(
+            async_say_what_is_due(intent_obj.hass, intent_obj.language, period)
+        )
         return response
 
 
@@ -262,8 +353,10 @@ def async_register_assist_sentences(hass: HomeAssistant) -> CALLBACK_TYPE | None
         get_agent_manager,
     )
 
-    async def _handle_what_is_due(user_input: ConversationInput, _result: RecognizeResult) -> str:
-        return async_say_what_is_due(hass, user_input.language)
+    async def _handle_what_is_due(
+        user_input: ConversationInput, _result: RecognizeResult, *, period: DuePeriod | None
+    ) -> str:
+        return async_say_what_is_due(hass, user_input.language, period)
 
     async def _handle_complete_task(user_input: ConversationInput, result: RecognizeResult) -> str:
         spoken = str(result.entities[SLOT_TASK].value).strip()
@@ -272,7 +365,10 @@ def async_register_assist_sentences(hass: HomeAssistant) -> CALLBACK_TYPE | None
 
     manager = get_agent_manager(hass)
     unregister = [
-        manager.register_trigger(SENTENCES_WHAT_IS_DUE, _handle_what_is_due),
+        *(
+            manager.register_trigger(sentences, partial(_handle_what_is_due, period=period))
+            for period, sentences in SENTENCES_WHAT_IS_DUE.items()
+        ),
         manager.register_trigger(SENTENCES_COMPLETE_TASK, _handle_complete_task),
     ]
 

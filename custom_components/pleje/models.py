@@ -188,6 +188,13 @@ class PlejeTask(PlejeModel):
         )
 
     @property
+    def due_date(self) -> str | None:
+        """Ignore the original date of a purchase covered by stock or an order."""
+        if self.art == "vorlauf" and self.material is not None and not self.material.fehlt:
+            return None
+        return self.faellig_am
+
+    @property
     def geraet_name(self) -> str | None:
         """Return the name of the device, if the task has one."""
         return self.geraet.name if self.geraet is not None else None
@@ -265,6 +272,7 @@ class PlejeToday:
     batterien: PlejeBatteryCounts
     material_bestellen: int
     material_unterwegs: int
+    ha_verbunden: bool | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> PlejeToday:
@@ -277,6 +285,9 @@ class PlejeToday:
             naechste=PlejeTask.from_dict(next_task) if next_task else None,
             batterien_bekannt=bool(data["batterien"]["bekannt"]),
             batterien=PlejeBatteryCounts.from_dict(data["batterien"]),
+            ha_verbunden=connected
+            if isinstance(connected := data.get("ha_verbunden"), bool)
+            else None,
             material_bestellen=int(data["material"]["bestellen"]),
             material_unterwegs=int(data["material"].get("unterwegs", 0)),
         )
@@ -553,8 +564,16 @@ class PlejeMaterial(PlejeModel):
     fehlt: float
     teilenummer: str | None
     url: str | None
+    fehlt_insgesamt: float | None = None
     unterwegs: list[PlejeOrder] = field(default_factory=list)
     aufgaben: list[PlejeMaterialUse] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Preserve the older action response when Pleje omits the total shortage."""
+        result = asdict(self)
+        if self.fehlt_insgesamt is None:
+            del result["fehlt_insgesamt"]
+        return result
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> PlejeMaterial:
@@ -570,6 +589,7 @@ class PlejeMaterial(PlejeModel):
             fehlt=_number(data.get("fehlt")) or 0,
             teilenummer=_str(data.get("teilenummer")),
             url=_str(data.get("url")),
+            fehlt_insgesamt=_number(data.get("fehlt_insgesamt")),
             unterwegs=[PlejeOrder.from_dict(item) for item in data.get("unterwegs") or []],
             aufgaben=[PlejeMaterialUse.from_dict(item) for item in data.get("aufgaben") or []],
         )

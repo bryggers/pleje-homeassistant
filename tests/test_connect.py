@@ -21,8 +21,9 @@ from custom_components.pleje.const import (
     DOMAIN,
 )
 from homeassistant import config_entries
-from homeassistant.auth.const import GROUP_ID_USER
+from homeassistant.auth.const import GROUP_ID_READ_ONLY, GROUP_ID_USER
 from homeassistant.auth.models import User
+from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_API_KEY, CONF_URL
 from homeassistant.core import HomeAssistant
@@ -116,7 +117,7 @@ async def test_only_offers_what_is_missing(
     result = await open_connect(hass, aioclient_mock, features(home_assistant=False))
     assert result["step_id"] == "connect"
     assert suggested(result) == {
-        CONF_CONNECT_HOME_ASSISTANT: True,
+        CONF_CONNECT_HOME_ASSISTANT: False,
         CONF_HOME_ASSISTANT_URL: HA_URL,
     }
     hass.config_entries.flow.async_abort(result["flow_id"])
@@ -200,7 +201,9 @@ async def test_connect_both(hass: HomeAssistant, aioclient_mock: AiohttpClientMo
     [user] = await pleje_users(hass)
     assert user.system_generated
     assert not user.is_admin
-    assert [group.id for group in user.groups] == [GROUP_ID_USER]
+    assert [group.id for group in user.groups] == [GROUP_ID_READ_ONLY]
+    assert user.permissions.check_entity("sensor.water", POLICY_READ)
+    assert not user.permissions.check_entity("lock.front_door", POLICY_CONTROL)
     assert result["data"] == {
         CONF_URL: BASE_URL,
         CONF_API_KEY: API_KEY,
@@ -442,7 +445,7 @@ async def test_choose_between_two_styr_households(
         data={CONF_URL: "http://styr2.example.net", CONF_API_KEY: "styr_2"},
     )
     result = await open_connect(hass, aioclient_mock, features(styr=False))
-    assert suggested(result) == {CONF_CONNECT_STYR: True, CONF_STYR_ENTRY: new.entry_id}
+    assert suggested(result) == {CONF_CONNECT_STYR: False, CONF_STYR_ENTRY: new.entry_id}
 
     aioclient_mock.post(VERBUND_URL, json=CONNECTED)
     result = dict(
@@ -488,7 +491,7 @@ async def test_a_reinstalled_styr_is_the_one_to_connect(
     ):
         result = await open_connect(hass, aioclient_mock, features(styr=False))
     # One is left, so there is nothing to choose from
-    assert suggested(result) == {CONF_CONNECT_STYR: True}
+    assert suggested(result) == {CONF_CONNECT_STYR: False}
 
 
 @pytest.mark.usefixtures("mock_setup_entry")
@@ -534,7 +537,7 @@ async def test_supervisor_outage_does_not_require_a_second_ha_user(
     )
     result = await hass.config_entries.flow.async_configure(start["flow_id"], {})
     fields = suggested(dict(result))
-    assert fields[CONF_CONNECT_STYR] is True
+    assert fields[CONF_CONNECT_STYR] is False
     assert (CONF_CONNECT_HOME_ASSISTANT in fields) is not managed
     assert (CONF_HOME_ASSISTANT_URL in fields) is not managed
     if managed:
@@ -569,7 +572,7 @@ async def test_app_uses_the_supervisor_network(
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "connect"
     assert suggested(dict(result))[CONF_HOME_ASSISTANT_URL] == "http://homeassistant:8123"
-    assert suggested(dict(result))[CONF_CONNECT_STYR] is styr_app
+    assert suggested(dict(result))[CONF_CONNECT_STYR] is False
 
 
 @pytest.mark.usefixtures("mock_setup_entry")
@@ -790,3 +793,29 @@ async def test_retry_keeps_selected_household(
     await hass.config_entries.flow.async_configure(start["flow_id"], {CONF_CONNECT_STYR: True})
     first, retry = requests(aioclient_mock, "POST", "/verbund")
     assert retry == first
+
+
+@pytest.mark.usefixtures("disable_sse")
+async def test_existing_pleje_user_loses_control_but_keeps_connection(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Upgrade only the account that this entry created, preserving its token."""
+    user = await hass.auth.async_create_system_user("Pleje", group_ids=[GROUP_ID_USER])
+    other = await hass.auth.async_create_user("Pleje", group_ids=[GROUP_ID_USER])
+    token = hass.auth.async_create_access_token(await hass.auth.async_create_refresh_token(user))
+    assert user.permissions.check_entity("lock.front_door", POLICY_CONTROL)
+    await setup_entry(hass, aioclient_mock, make_entry(data={CONF_HA_USER_ID: user.id}))
+    assert not user.permissions.check_entity("lock.front_door", POLICY_CONTROL)
+    assert user.permissions.check_entity("sensor.water", POLICY_READ)
+    assert hass.auth.async_validate_access_token(token) is not None
+    assert other.permissions.check_entity("lock.front_door", POLICY_CONTROL)
+
+
+@pytest.mark.usefixtures("disable_sse")
+async def test_unprivileged_account_is_not_promoted(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """An account stripped of all permissions stays restricted during setup."""
+    user = await hass.auth.async_create_system_user("Pleje", group_ids=[])
+    await setup_entry(hass, aioclient_mock, make_entry(data={CONF_HA_USER_ID: user.id}))
+    assert not user.permissions.check_entity("sensor.water", POLICY_READ)

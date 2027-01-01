@@ -387,6 +387,7 @@ def mock_standard_endpoints(
         "info": INFO_PAYLOAD,
         "heute": TODAY_PAYLOAD,
         "aufgaben": TASKS_PAYLOAD,
+        "geraete": {"geraete": []},
         "erledigt": COMPLETIONS_PAYLOAD,
         "kalender": CALENDAR_PAYLOAD,
         "batterien": BATTERIES_PAYLOAD,

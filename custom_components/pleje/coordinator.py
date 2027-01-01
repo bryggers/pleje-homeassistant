@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Callable, Coroutine
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from enum import Enum, auto
 import logging
@@ -20,6 +20,7 @@ from .api import PlejeApiClient, PlejeApiError, PlejeAuthError, PlejeScopeError
 from .const import (
     COMPLETED_DAYS,
     CONF_CALENDAR_DAYS,
+    CONF_DEVICE_SENSORS,
     CONF_POLLING_INTERVAL,
     CONF_TODO_HORIZON,
     DEFAULT_CALENDAR_DAYS,
@@ -95,6 +96,7 @@ class PlejeData:
     calendar: list[PlejeCalendarEntry]
     batteries: PlejeBatteries
     material: list[PlejeMaterial]
+    devices: dict[int, str] = field(default_factory=dict)
 
 
 class PlejeCoordinator(DataUpdateCoordinator[PlejeData]):
@@ -181,6 +183,8 @@ class PlejeCoordinator(DataUpdateCoordinator[PlejeData]):
             today = dt_util.now().date()
             end = today + timedelta(days=self.calendar_days)
             requests["tasks"] = self.client.async_get_tasks()
+            if self.config_entry.options.get(CONF_DEVICE_SENSORS, False):
+                requests["devices"] = self.client.async_get_devices()
             requests["completions"] = self.client.async_get_completions(COMPLETED_DAYS)
             requests["calendar"] = self.client.async_get_calendar(
                 today.isoformat(), end.isoformat()

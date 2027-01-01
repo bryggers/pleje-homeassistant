@@ -10,28 +10,28 @@
         },
         "data_description": {
           "url": "Adresse, unter der Home Assistant Pleje erreicht, zum Beispiel {example_url}",
-          "api_key": "Alternativ kannst du in Pleje unter Einstellungen › Schlüssel einen Schlüssel anlegen. Wähle bei „Darf“ die Option „alles“."
+          "api_key": "Lass das Feld leer, um den Zugriff in Pleje zu wählen. Alternativ kannst du einen vorhandenen Schlüssel verwenden."
         }
       },
       "pair": {
         "title": "Verbindung in Pleje bestätigen",
-        "description": "[Pleje öffnen]({url}) und die Zahl mit **{user_code}** vergleichen. Tippe nur bei gleicher Zahl auf **Erlauben**. Gehe dann hier weiter.\n\nÖffnest du Pleje im Browser unter einer anderen Adresse, gib dort unter **Home Assistant** die Zahl ein. Sie gilt fünf Minuten."
+        "description": "[Pleje öffnen]({url}) und die Zahl mit **{user_code}** vergleichen. Stimmen die Zahlen überein, wähle deine Freigaben und tippe auf **Erlauben**. Gehe dann hier weiter.\n\nÖffnest du Pleje im Browser unter einer anderen Adresse, gib dort unter **Home Assistant** die Zahl ein. Sie gilt fünf Minuten."
       },
       "hassio_confirm": {
         "title": "Pleje-App gefunden",
-        "description": "Möchtest du {name} unter {url} einrichten?"
+        "description": "Möchtest du {name} unter {url} einrichten? Für neue Zugänge ist Lesen voreingestellt. Änderungen und persönliche Angaben gibst du in Pleje unter Einstellungen › Schlüssel frei."
       },
       "connect": {
         "title": "Pleje verbinden",
-        "description": "Mit ein paar Verbindungen kann Pleje mehr. Nimm das Häkchen weg, wo du etwas nicht möchtest. In den Optionen lässt sich das später nachholen.",
+        "description": "Wähle die Verbindungen aus, die du zusätzlich möchtest. Du kannst sie später einrichten.",
         "data": {
-          "connect_home_assistant": "Pleje darf Zählerstände, Kalender, Batterien, Geräte und Wetter aus Home Assistant lesen",
+          "connect_home_assistant": "Pleje darf Zustände in Home Assistant lesen",
           "home_assistant_url": "Adresse dieses Home Assistant",
           "connect_styr": "Pleje und Styr miteinander verbinden",
           "styr_entry": "Haushalt in Styr"
         },
         "data_description": {
-          "connect_home_assistant": "Legt einen Benutzer „Pleje“ ohne Administratorrechte an. Er verschwindet zusammen mit dieser Integration.",
+          "connect_home_assistant": "Pleje erhält ein eigenes Lesekonto. Es kann alle Zustände und Attribute sowie Geräte und Räume sehen. Pleje nutzt sie für Batterien, Zähler, Wetter und ausgewählte Kalender. Beim Entfernen der Integration wird das Konto gelöscht.",
           "home_assistant_url": "Unter dieser Adresse muss Pleje Home Assistant erreichen.",
           "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen. Läuft nur Pleje als Home-Assistant-App, richte dort zuerst den direkten Zugriff ein. Läuft nur Styr als App, verbinde die beiden stattdessen in Pleje, mit der direkten Adresse von Styr.",
           "styr_entry": "Der Haushalt, dessen Vorrat und Einkaufsliste Pleje benutzen soll."
@@ -44,7 +44,7 @@
           "api_key": "Schlüssel"
         },
         "data_description": {
-          "api_key": "Beginnt mit pleje_ und sollte in Pleje „alles“ dürfen."
+          "api_key": "Der Schlüssel beginnt mit pleje_. Mit „nur lesen“ kannst du in Pleje nichts ändern."
         }
       },
       "reconfigure": {
@@ -64,13 +64,13 @@
       "app_cannot_connect": "Die App Pleje antwortet nicht. Prüf, ob sie läuft, und versuch es noch einmal.",
       "cannot_connect": "Pleje antwortet nicht. Prüfe Adresse und Netzwerk.",
       "invalid_auth": "Pleje hat den Schlüssel abgelehnt.",
-      "insufficient_scope": "Dieser Schlüssel darf nur lesen. Nimm einen, der in Pleje „alles“ darf.",
+      "insufficient_scope": "Pleje verweigert den Zugriff. Prüfe den Schlüssel unter Einstellungen › Schlüssel in Pleje.",
       "invalid_url": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
       "redirected": "Diese Adresse leitet weiter. Gib die Adresse ein, zu der sie führt, meist mit https statt http. Führt sie zu einer Anmeldeseite vor Pleje, nimm eine Adresse ohne diese Seite.",
       "redirected_reauth": "Die Adresse von Pleje leitet weiter. Trag unter „Neu konfigurieren“ die Adresse ein, zu der sie führt, meist mit https statt http.",
       "not_pleje": "Unter dieser Adresse gibt es kein Pleje, oder es ist zu alt für diese Integration.",
       "unknown": "Unerwarteter Fehler. Einzelheiten stehen im Protokoll.",
-      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem neu an, der „alles“ darf.",
+      "connect_not_allowed": "Dieser Zugang darf nur lesen. Erlaube in Pleje unter Einstellungen › Schlüssel Änderungen oder überspringe die Verbindung.",
       "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
@@ -114,25 +114,29 @@
         "data": {
           "todo_horizon": "Aufgaben auf der To-do-Liste",
           "calendar_days": "Vorschau im Kalender (Tage)",
-          "polling_interval": "Abrufintervall ohne Live-Verbindung (Sekunden)"
+          "polling_interval": "Abrufintervall ohne Live-Verbindung (Sekunden)",
+          "task_sensors": "Sensor pro Aufgabe",
+          "device_sensors": "Sensor pro Gerät"
         },
         "data_description": {
           "todo_horizon": "Fällig heißt überfällig oder innerhalb von sieben Tagen dran, bald heißt innerhalb von 30 Tagen.",
           "calendar_days": "So weit voraus sucht die Kalender-Entität ihren nächsten Termin. Der Kalender selbst zeigt immer alle Termine.",
-          "polling_interval": "Pleje meldet Änderungen sofort. Dieses Intervall gilt nur, solange die Live-Verbindung unterbrochen ist."
+          "polling_interval": "Pleje meldet Änderungen sofort. Dieses Intervall gilt nur, solange die Live-Verbindung unterbrochen ist.",
+          "task_sensors": "Zeigt den Status jeder Aufgabe mit Fälligkeit und Gerät.",
+          "device_sensors": "Zeigt den Wartungsbedarf jedes Geräts und die nächste Fälligkeit."
         }
       },
       "connect": {
         "title": "Pleje verbinden",
-        "description": "Nimm das Häkchen weg, wo du etwas nicht möchtest.",
+        "description": "Wähle die Verbindungen aus, die du zusätzlich möchtest. Du kannst sie später einrichten.",
         "data": {
-          "connect_home_assistant": "Pleje darf Zählerstände, Kalender, Batterien, Geräte und Wetter aus Home Assistant lesen",
+          "connect_home_assistant": "Pleje darf Zustände in Home Assistant lesen",
           "home_assistant_url": "Adresse dieses Home Assistant",
           "connect_styr": "Pleje und Styr miteinander verbinden",
           "styr_entry": "Haushalt in Styr"
         },
         "data_description": {
-          "connect_home_assistant": "Legt einen Benutzer „Pleje“ ohne Administratorrechte an. Er verschwindet zusammen mit dieser Integration.",
+          "connect_home_assistant": "Pleje erhält ein eigenes Lesekonto. Es kann alle Zustände und Attribute sowie Geräte und Räume sehen. Pleje nutzt sie für Batterien, Zähler, Wetter und ausgewählte Kalender. Beim Entfernen der Integration wird das Konto gelöscht.",
           "home_assistant_url": "Unter dieser Adresse muss Pleje Home Assistant erreichen.",
           "connect_styr": "Pleje weiß dann, welche Batterien im Vorrat sind, und kann fehlende auf die Einkaufsliste setzen. Läuft nur Pleje als Home-Assistant-App, richte dort zuerst den direkten Zugriff ein. Läuft nur Styr als App, verbinde die beiden stattdessen in Pleje, mit der direkten Adresse von Styr.",
           "styr_entry": "Der Haushalt, dessen Vorrat und Einkaufsliste Pleje benutzen soll."
@@ -143,7 +147,7 @@
       "cannot_connect": "Pleje antwortet nicht. Prüfe Adresse und Netzwerk.",
       "invalid_auth": "Pleje hat den Schlüssel abgelehnt.",
       "invalid_url": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
-      "connect_not_allowed": "Dieser Schlüssel darf nur lesen und deshalb nichts verbinden. Nimm das Häkchen weg, um das zu überspringen, oder fang mit einem neu an, der „alles“ darf.",
+      "connect_not_allowed": "Dieser Zugang darf nur lesen. Erlaube in Pleje unter Einstellungen › Schlüssel Änderungen oder überspringe die Verbindung.",
       "home_assistant_not_found": "Pleje erreicht Home Assistant unter dieser Adresse nicht. Ändere sie, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_conflict": "Pleje ist schon mit einem anderen Home Assistant verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
       "home_assistant_failed": "Pleje hat die Verbindung mit Home Assistant nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
@@ -164,6 +168,9 @@
       },
       "sse_connected": {
         "name": "Live-Verbindung"
+      },
+      "pleje_ha_connected": {
+        "name": "Verbindung von Pleje zu Home Assistant"
       }
     },
     "button": {
@@ -253,6 +260,112 @@
       },
       "material_to_order": {
         "name": "Material zu bestellen"
+      },
+      "tasks_due_today": {
+        "name": "Heute fällige Aufgaben",
+        "state_attributes": {
+          "tasks": {
+            "name": "Aufgaben"
+          }
+        }
+      },
+      "tasks_completed_today": {
+        "name": "Heute erledigte Aufgaben",
+        "state_attributes": {
+          "tasks": {
+            "name": "Aufgaben"
+          }
+        }
+      },
+      "next_due_date": {
+        "name": "Nächste Fälligkeit"
+      },
+      "missing_material": {
+        "name": "Fehlendes Material",
+        "state_attributes": {
+          "to_order": {
+            "name": "Zu bestellen"
+          },
+          "awaiting_delivery": {
+            "name": "Bestellt und noch nicht geliefert"
+          }
+        }
+      },
+      "pending_deliveries": {
+        "name": "Ausstehende Lieferungen",
+        "state_attributes": {
+          "material": {
+            "name": "Material"
+          }
+        }
+      },
+      "devices_needing_maintenance": {
+        "name": "Geräte mit Wartungsbedarf",
+        "state_attributes": {
+          "devices": {
+            "name": "Geräte"
+          }
+        }
+      },
+      "task_detail": {
+        "state_attributes": {
+          "task_id": {
+            "name": "Aufgaben-ID"
+          },
+          "title": {
+            "name": "Titel"
+          },
+          "device_id": {
+            "name": "Geräte-ID"
+          },
+          "device": {
+            "name": "Gerät"
+          },
+          "due_date": {
+            "name": "Fällig am"
+          },
+          "days_left": {
+            "name": "Verbleibende Tage"
+          },
+          "last_completed": {
+            "name": "Zuletzt erledigt"
+          },
+          "important": {
+            "name": "Wichtig"
+          }
+        },
+        "state": {
+          "overdue": "Überfällig",
+          "due": "Fällig",
+          "upcoming": "Bald fällig",
+          "later": "Später fällig",
+          "schedule_unknown": "Fälligkeit unbekannt"
+        }
+      },
+      "device_detail": {
+        "state_attributes": {
+          "device_id": {
+            "name": "Geräte-ID"
+          },
+          "device": {
+            "name": "Gerät"
+          },
+          "due_tasks": {
+            "name": "Fällige Aufgaben"
+          },
+          "tasks": {
+            "name": "Aufgaben"
+          },
+          "next_due_date": {
+            "name": "Nächste Fälligkeit"
+          }
+        },
+        "state": {
+          "overdue": "Überfällig",
+          "due": "Fällig",
+          "ok": "Keine Wartung fällig",
+          "schedule_unknown": "Fälligkeit unbekannt"
+        }
       }
     },
     "todo": {
@@ -509,7 +622,7 @@
     },
     "auth_failed_scope": {
       "title": "Dem Schlüssel von {name} fehlen Rechte",
-      "description": "Der Schlüssel für Pleje unter {url} darf nur lesen. Leg in Pleje unter Einstellungen › Schlüssel einen an, der „alles“ darf, und trag ihn unter Einstellungen > Geräte & Dienste > Pleje ein."
+      "description": "Pleje unter {url} verweigert den Abruf. Prüfe in Pleje unter Einstellungen › Schlüssel, ob dieser Zugang noch lesen darf."
     },
     "instance_unreachable": {
       "title": "{name} ist nicht erreichbar",
@@ -521,7 +634,7 @@
       "message": "Pleje hat den Schlüssel abgelehnt."
     },
     "insufficient_scope": {
-      "message": "Der Schlüssel für Pleje darf nur lesen. Leg einen an, der „alles“ darf, und trag ihn über „Neu konfigurieren“ ein."
+      "message": "Dieser Zugang darf nur lesen. Erlaube für diesen Zugang in Pleje unter Einstellungen › Schlüssel › Freigaben für Home Assistant die Option „Änderungen in Pleje“."
     },
     "cannot_connect": {
       "message": "Pleje antwortet nicht."

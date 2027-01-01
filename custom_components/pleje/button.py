@@ -4,6 +4,7 @@ from homeassistant.components.button import ButtonEntity, ButtonEntityDescriptio
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import SCOPE_READ
 from .coordinator import PlejeConfigEntry, PlejePart
 from .entity import PlejeEntity
 from .errors import translated_errors
@@ -33,7 +34,8 @@ class PlejeBatteriesToListButton(PlejeEntity, ButtonEntity):
     @property
     def available(self) -> bool:
         """Return whether Pleje is connected to Styr, which keeps the list."""
-        return super().available and self.coordinator.data.info.funktionen.styr
+        info = self.coordinator.data.info
+        return super().available and info.funktionen.styr and info.bereich != SCOPE_READ
 
     async def async_press(self) -> None:
         """Put missing batteries on the shopping list."""

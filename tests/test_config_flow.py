@@ -552,6 +552,8 @@ async def test_options_flow(
     options = {
         CONF_TODO_HORIZON: TODO_HORIZON_DUE_AND_SOON,
         CONF_CALENDAR_DAYS: 14,
+        "task_sensors": True,
+        "device_sensors": False,
         CONF_POLLING_INTERVAL: 120,
     }
     result = await hass.config_entries.options.async_configure(

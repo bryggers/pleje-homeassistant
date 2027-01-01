@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Ensures an API key of Pleje with scope "haushalt" exists in PostgreSQL and
+ * Ensures a Pleje API key exists in PostgreSQL and
  * matches /data/secrets/discovery_api_key. The Supervisor hands it to the
  * integration when Home Assistant discovers this app.
  *
@@ -10,7 +10,7 @@
  *   anfang = key.slice(0, 10)
  *
  * If the stored key is missing, malformed, or revoked in Pleje, a new one takes
- * its place.
+ * its place with read access. An existing key retains its chosen permissions.
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -41,7 +41,7 @@ try {
 	const stored = existsSync(KEY_FILE) ? readFileSync(KEY_FILE, 'utf8').trim() : '';
 	if (KEY_PATTERN.test(stored)) {
 		const [row] = await sql`SELECT bereich FROM api_schluessel WHERE hash = ${sha256(stored)}`;
-		if (row?.bereich === 'haushalt') {
+		if (row?.bereich === 'lesen' || row?.bereich === 'haushalt') {
 			console.log(`Discovery API key is active (prefix: ${stored.slice(0, 10)}...).`);
 			process.exit(0);
 		}
@@ -53,7 +53,7 @@ try {
 		await tx`DELETE FROM api_schluessel WHERE name = ${KEY_NAME} AND angelegt_von IS NULL`;
 		await tx`
 			INSERT INTO api_schluessel (name, hash, anfang, bereich)
-			VALUES (${KEY_NAME}, ${sha256(key)}, ${key.slice(0, 10)}, 'haushalt')
+			VALUES (${KEY_NAME}, ${sha256(key)}, ${key.slice(0, 10)}, 'lesen')
 		`;
 	});
 
@@ -61,7 +61,7 @@ try {
 	writeFileSync(tmp, `${key}\n`, { mode: 0o600 });
 	chmodSync(tmp, 0o600);
 	renameSync(tmp, KEY_FILE);
-	console.log(`Created discovery API key (prefix: ${key.slice(0, 10)}..., scope: haushalt).`);
+	console.log(`Created discovery API key (prefix: ${key.slice(0, 10)}..., scope: lesen).`);
 } finally {
 	await sql.end();
 }

@@ -70,46 +70,70 @@ If you already run Pleje on your own server, for example in Docker, you can conn
 
 1. Enter the address Home Assistant uses to reach Pleje, for example `https://pleje.example.net`. Leave **API key** blank.
 2. Open the link in Home Assistant. If you use a different address in your browser, open Pleje there and enter the six-digit number under **Home Assistant**.
-3. Compare the numbers. Only if they match, select **Erlauben** (allow) in Pleje. Then continue in Home Assistant. The number expires after five minutes.
+3. Compare the numbers. If they match, choose what to share and select **Erlauben** (allow). Then continue in Home Assistant. The number expires after five minutes.
 
-If your version of Pleje does not support approval, update it or enter an API key starting with `pleje_` in step 1. Create it in Pleje under **Einstellungen › Schlüssel** (settings, keys). Set **Darf** (may) to **alles** (everything, scope `haushalt`). With **nur lesen** (read only, scope `lesen`), every change ends in an error message.
+#### Permissions
+
+New connections start with read access to tasks, devices, batteries and supplies. This is enough for the dashboard, calendar, to-do list and questions in Assist. In Pleje, open **Einstellungen › Schlüssel › Freigaben für Home Assistant** for the relevant key to change any of these settings later. For the app, select **Home Assistant (App)**.
+
+| Setting in Pleje | What it adds |
+|---|---|
+| Änderungen in Pleje | Complete, postpone, skip and undo tasks, record battery changes, manage stock and orders, and set up connections |
+| Namen bei Erledigungen | Who completed a task, in history and live events |
+| Kosten im Verlauf | Costs in the history response |
+| Notizen in Aufgaben, Kalender und Verlauf | Notes on tasks, calendar events and completed tasks |
+
+All four are off by default. Existing connections keep their permission to make changes. Each setting applies to every client sharing that key. Task titles, device names, rooms and instructions remain visible. Turning off a setting does not remove data already stored in Home Assistant.
+
+Use the current Pleje server for these controls. If your server does not support approval, create a dedicated key under **Einstellungen › Schlüssel** and enter it in step 1. Choose **nur lesen** for read access or **alles** to allow changes. Older servers may send personal details without asking.
 
 #### Connections
 
-After that, the setup offers the connections your Pleje server does not have yet. Untick whatever you do not want. You find the same step later under **Configure**, as long as there is something left to connect.
+To set up either connection below, enable **Änderungen in Pleje**. Choose each connection separately during setup or later under **Configure**. Both are off by default. The integration only offers connections that are missing or broken.
 
-- **Pleje may read from Home Assistant.** The integration creates a user called "Pleje" that is not an administrator, and gives Pleje an access token for it. Pleje needs an address at which it reaches Home Assistant. The suggestion usually fits, but a Pleje server in another network may need a different one. The user is deleted together with the integration, and the token stops working. A user without administrator rights can still see and control all entities, because Home Assistant has no finer rights for tokens.
+- **Allow Pleje to read states in Home Assistant.** Enter the address at which Pleje can reach Home Assistant. The integration creates a read-only account named Pleje. It can see all states and attributes, devices and areas. It has no general permission to control entities. Pleje uses the data for batteries, meter readings, selected calendars and the weather. It receives forecasts over WebSocket and keeps battery replacements in Pleje. The integration updates its existing accounts to read-only on startup and keeps their tokens. Manually configured accounts and Supervisor connections keep their own permissions.
 - **Connect Pleje and Styr with each other.** This is offered if the [Styr integration](https://github.com/sty-re/styr-homeassistant) is set up here as well. Pleje then knows which batteries are in stock, and can put missing ones on the shopping list. Since Pleje 0.2.1, that also works for supplies such as dishwasher tablets.
+
+Turning off **Änderungen in Pleje** later leaves the connection back to Home Assistant in place. Disconnect it separately under **Verbindungen › Home Assistant** in Pleje. Revoking the key in Pleje also removes the connection set up through that key. Removing the integration deletes the account it created.
 
 #### Options
 
 | Option | Default | |
 |---|---|---|
 | Tasks on the to-do list | Only what is due | Due means overdue or within seven days. You can add what is due within 30 days. |
+| One sensor per task | Off | Status, device, due date, days left, last completion and priority |
+| One sensor per device | Off | Status, number and names of tasks needing attention, and next due date. Includes devices without tasks. |
 | Calendar preview | 90 days | How far ahead the calendar entity looks for its next event. The calendar itself always shows every date. |
 | Update interval without live connection | 300 seconds | Only counts while the live connection is down. With it, everything is reloaded every 30 minutes to be safe. |
 
 ### Entities
 
-Everything belongs to one device per Pleje server.
+Each Pleje server has one Home Assistant device with 22 entities enabled and two diagnostics disabled by default. Optional sensors use the task or device ID, so renaming it keeps the same entity.
 
 | Entity | |
 |---|---|
-| To-do list **Tasks** | Due tasks with their date, device, room, interval, and note. Checking one off completes it, removing the check mark takes that back within seven days, and changing the due date postpones the task. |
+| To-do list **Tasks** | Due tasks with their date, device, room, interval, and optional note. With changes enabled, checking one off completes it, removing the check mark takes that back within seven days, and changing the due date postpones the task. |
 | Calendar **Maintenance** | When tasks are due and when they were done (✓). Overdue tasks are listed today. |
 | Sensor **Due tasks** | Overdue and due within seven days |
 | Sensor **Overdue tasks** | |
 | Sensor **Upcoming tasks** | Due within 30 days |
+| Sensor **Tasks due today** | Tasks dated today in Pleje, excluding earlier dates |
+| Sensor **Tasks completed today** | Completed maintenance today, excluding skipped tasks and battery replacements |
+| Sensor **Next due date** | Earliest known date from today onward, usable as a date in automations |
+| Sensor **Devices needing maintenance** | Devices with tasks due today or overdue. Undated tasks use Pleje’s counter status. Each device counts once. |
 | Sensor **Next task** | Title, with `device`, `room`, `due_date`, and `days_left` as attributes |
 | Sensors **Empty batteries**, **Batteries running low** | Unknown while Pleje gets no data from Home Assistant |
 | Sensor **Batteries without a sign of life** | Disabled by default |
-| Sensor **Material to order** | |
+| Sensor **Material to order** | Supplies still to order after counting stock and open orders |
+| Sensor **Missing material** | Types of supplies missing from stock, including those already ordered. A restock order alone does not count. |
+| Sensor **Pending deliveries** | Number of open orders, even if several are for the same item |
+| Binary sensor **Pleje connection to Home Assistant** | Whether Pleje can read states from Home Assistant. Off when disconnected or unreachable. |
 | Binary sensors **Task overdue**, **Important task overdue** | |
 | Binary sensor **Live connection** | Diagnostic, disabled by default |
 | Events **Task due**, **Task completed**, **Battery replaced** | See below |
-| Button **Put missing batteries on the shopping list** | Only available while Pleje is connected to Styr |
+| Button **Put missing batteries on the shopping list** | Requires permission to make changes and a connection to Styr |
 
-The sensors that count something list up to ten names in an attribute (`tasks`, `batteries`, or `material`).
+Lists in sensor attributes contain up to ten names. With an older Pleje server, the connection status can be unknown. Missing material is also unknown if an open order could just be replenishing stock.
 
 ### Events
 
@@ -119,9 +143,11 @@ The sensors that count something list up to ten names in an attribute (`tasks`, 
 | Task completed | `manual`, `detected` (Home Assistant values showed that it was done), `skipped` |
 | Battery replaced | `manual`, `detected` |
 
-All details from Pleje are attributes of the event entity. The same data is fired on the event bus as `pleje_event`, with `event_type` set to `aufgabe_faellig`, `aufgabe_erledigt`, or `batterie_gewechselt`, and with `entry_id` and `instance_id`.
+Event attributes include only the data shared by Pleje. With name sharing off, the completion event has no name in `wer`. The same data is fired on the event bus as `pleje_event`, with `event_type` set to `aufgabe_faellig`, `aufgabe_erledigt`, or `batterie_gewechselt`, and with `entry_id` and `instance_id`.
 
 ### Actions
+
+The three lookup actions work with read access. Enable **Änderungen in Pleje** for the other actions, editing the to-do list and completing tasks through Assist or Hus.
 
 | Action | |
 |---|---|
@@ -146,13 +172,15 @@ With more than one Pleje server, also set `entry_id`. The responses contain the 
 These sentences work with the assistant built into Home Assistant, in English and German:
 
 - "What maintenance is due?"
-- "What's due in Pleje?"
+- "What is due in Pleje today?"
+- "What maintenance is due this week?"
+- "Which maintenance tasks are overdue?"
 - "Check off *descale* in Pleje"
 - "Mark *replace filter boiler* as done in Pleje"
 
 If more than one task fits, Assist asks which one you mean. Adding the device or the room makes it clear.
 
-For your own sentences there are the intents `PlejeWhatIsDue` and `PlejeCompleteTask` (with the slot `task`).
+For custom sentences, use `PlejeWhatIsDue` with the optional slot `period`. Choose `today`, `week` (today through Sunday) or `overdue`. Pleje supplies the local date. Without a period, Assist also includes due counter tasks without a date. To complete a task, use `PlejeCompleteTask` with the slot `task`.
 
 ### Examples
 
@@ -190,8 +218,8 @@ actions:
 
 - **"There is no Pleje at this address"**: Something else answers there, or the server is too old and has no `/api/v1/` yet.
 - **"Pleje did not reach Home Assistant at this address"**: The address has to work from the Pleje server, not from your browser. If Pleje runs in a container, `localhost` and names ending in `.local` do not work there.
-- **Pleje lost its connection to Home Assistant or Styr**: Open **Configure**. You can replace a broken manual connection there. If Pleje runs as an app, the Supervisor manages its connection to Home Assistant. If the integration still offers that step, untick it. Wait for Home Assistant Core to finish starting, then check **Verbindungen** in Pleje. No additional user or token is needed.
-- **"The API key for Pleje may only read"**: Create a key in Pleje that may do **alles** (everything, scope `haushalt`), and enter it under **Reconfigure**.
+- **Pleje lost its connection to Home Assistant or Styr**: Open **Configure**. You can replace a broken manual connection there. If Pleje runs as an app, the Supervisor manages its connection to Home Assistant. If the integration still offers that step, leave it off. Wait for Home Assistant Core to finish starting, then check **Verbindungen** in Pleje. No additional user or token is needed.
+- **If you can see tasks but cannot complete them**, enable **Änderungen in Pleje** for this connection under **Einstellungen › Schlüssel › Freigaben für Home Assistant**. The integration refreshes its permissions when it reconnects.
 - **Changes arrive late**: Enable the binary sensor **Live connection**. If it is off, a proxy between Home Assistant and Pleje may be holding back the event stream (`/api/v1/ereignisse`).
 
 For a bug report, download the diagnostics from the menu of the integration. They contain numbers and versions, but no keys and no names of tasks, devices, or people.
@@ -204,7 +232,7 @@ For a bug report, download the diagnostics from the menu of the integration. The
 
 ### Removal
 
-Delete the entry under **Settings > Devices & services > Pleje**. This also deletes the user "Pleje" and tells the server to forget Home Assistant. If Pleje cannot be reached at that moment, disconnect Home Assistant there by hand. Then remove **Pleje** in the Marketplace, or delete the folder `custom_components/pleje`, and restart Home Assistant.
+Delete the entry under **Settings > Devices & services > Pleje**. This revokes the token of the read-only account created by the integration and removes that account. If Pleje is offline or the key only allows reading, also disconnect the old connection under **Verbindungen › Home Assistant** in Pleje. Then remove **Pleje** in the Marketplace, or delete the folder `custom_components/pleje`, and restart Home Assistant.
 
 A connection between Pleje and Styr stays, because both talk to each other directly. You can disconnect them in either app. If Home Assistant has set it up, it also ends when you revoke the key "Home Assistant" in Pleje. Then connect the two again in Pleje.
 
@@ -231,14 +259,17 @@ Steht gleich nach der Installation **Update verfügbar**, aber **Aktualisieren**
 
 Öffne den Link in Home Assistant. Nutzt du im Browser eine andere Adresse, öffne Pleje dort und gib unter **Home Assistant** die sechsstellige Zahl ein. Vergleiche die Zahlen. Tippe nur bei gleicher Zahl in Pleje auf **Erlauben** und gehe dann in Home Assistant weiter. Die Zahl gilt fünf Minuten.
 
-Bei älteren Versionen kannst du stattdessen einen Schlüssel eingeben. Den legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
+**Freigaben** wählst du beim Bestätigen und später in Pleje unter **Einstellungen › Schlüssel › Freigaben für Home Assistant**. Neue Verbindungen dürfen zuerst nur lesen. Für das Abhaken von Aufgaben, Bestellungen oder das Verbinden mit anderen Apps schalte **Änderungen in Pleje** ein. Namen bei Erledigungen, Kosten und Notizen gibst du einzeln frei.
 
-**Verbinden:** Bei der Einrichtung kannst du Pleje erlauben, Geräte, Zählerstände, Kalender, Batterien und Wetter aus Home Assistant zu lesen. Dafür entsteht ein eigener Benutzer „Pleje“ ohne Administratorrechte, der mit der Integration wieder verschwindet. Ist auch Styr eingerichtet, lassen sich beide im selben Schritt verbinden. Nachholen kannst du beides über **Konfigurieren**. Fehlende Batterien setzt du dann in Pleje per Tipp auf die Einkaufsliste in Styr, seit 0.2.1 auch Material wie Spülmaschinentabs.
+**Messwerte** bekommst du in Docker über **Konfigurieren › Pleje mit Home Assistant und Styr verbinden**. Die beiden Verbindungen sind einzeln wählbar. Das Lesekonto „Pleje“ sieht alle Zustände und Attribute sowie Geräte und Räume. Es hat keine allgemeinen Steuerrechte. Beim Entfernen der Integration löscht Home Assistant dieses Konto.
 
-**Benutzen:** Fällige Aufgaben stehen auf einer To-do-Liste. Abhaken erledigt sie, ein neues Datum verschiebt sie, und das Entfernen des Häkchens nimmt das Erledigen zurück. Dazu kommen ein Kalender, Sensoren, Ereignisse und Aktionen für Automationen. Dem Sprachassistenten kannst du zum Beispiel sagen:
+**Sensoren** zeigen unter anderem heute fällige und erledigte Aufgaben, die nächste Fälligkeit, fehlendes Material, ausstehende Lieferungen und Geräte mit Wartungsbedarf. Ein weiterer Sensor meldet, ob Pleje die Zustände in Home Assistant lesen kann. Einzelne Sensoren je Aufgabe und Gerät kannst du unter **Konfigurieren** einschalten.
 
-- „Was steht an der Pflege an?“
-- „Welche Wartung ist fällig?“
+**Assist** versteht zum Beispiel diese Fragen und Anweisungen.
+
+- „Was ist heute in Pleje fällig?“
+- „Welche Wartungen stehen diese Woche an?“
+- „Was ist in Pleje überfällig?“
 - „Hake Entkalken in Pleje ab“
 
 Passt mehr als eine Aufgabe, fragt er nach.

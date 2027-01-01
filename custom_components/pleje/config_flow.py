@@ -18,6 +18,7 @@ from homeassistant.const import CONF_API_KEY, CONF_URL
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -41,9 +42,11 @@ from .api import (
 from .connect import URL_SELECTOR, ConnectStep, async_remove_home_assistant_user
 from .const import (
     CONF_CALENDAR_DAYS,
+    CONF_DEVICE_SENSORS,
     CONF_HA_USER_ID,
     CONF_POLLING_INTERVAL,
     CONF_SLUG,
+    CONF_TASK_SENSORS,
     CONF_TODO_HORIZON,
     DEFAULT_CALENDAR_DAYS,
     DEFAULT_POLLING_INTERVAL,
@@ -93,6 +96,8 @@ OPTIONS_SCHEMA = vol.Schema(
                 translation_key=CONF_TODO_HORIZON,
             )
         ),
+        vol.Required(CONF_TASK_SENSORS, default=False): BooleanSelector(),
+        vol.Required(CONF_DEVICE_SENSORS, default=False): BooleanSelector(),
         vol.Required(CONF_CALENDAR_DAYS, default=DEFAULT_CALENDAR_DAYS): NumberSelector(
             NumberSelectorConfig(
                 min=MIN_CALENDAR_DAYS,
@@ -431,6 +436,8 @@ class PlejeOptionsFlow(OptionsFlowWithReload):
             return self.async_create_entry(
                 data={
                     CONF_TODO_HORIZON: user_input[CONF_TODO_HORIZON],
+                    CONF_TASK_SENSORS: user_input[CONF_TASK_SENSORS],
+                    CONF_DEVICE_SENSORS: user_input[CONF_DEVICE_SENSORS],
                     CONF_CALENDAR_DAYS: int(user_input[CONF_CALENDAR_DAYS]),
                     CONF_POLLING_INTERVAL: int(user_input[CONF_POLLING_INTERVAL]),
                 }

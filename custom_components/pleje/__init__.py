@@ -9,7 +9,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.hass_dict import HassKey
 
 from .api import PlejeApiClient
-from .connect import async_disconnect_home_assistant
+from .connect import async_disconnect_home_assistant, async_restrict_pleje_user
 from .const import DOMAIN, PLATFORMS
 from .coordinator import PlejeConfigEntry, PlejeCoordinator
 from .entity import device_info
@@ -30,6 +30,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: PlejeConfigEntry) -> bool:
     """Set up Pleje from a config entry."""
+    await async_restrict_pleje_user(hass, entry)
     client = PlejeApiClient(
         entry.data[CONF_URL], entry.data[CONF_API_KEY], async_get_clientsession(hass)
     )

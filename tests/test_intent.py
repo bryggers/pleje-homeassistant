@@ -23,6 +23,7 @@ from .conftest import (
     TASK_SOON,
     TASKS_PAYLOAD,
     TODAY_PAYLOAD,
+    features,
     make_entry,
     mock_standard_endpoints,
     requests,
@@ -61,18 +62,12 @@ async def say(hass: HomeAssistant, text: str, language: str = "de") -> str:
     ("text", "language", "answer"),
     [
         ("Was steht an der Pflege an?", "de", DUE_DE),
-        ("Was steht heute an der Pflege an?", "de", DUE_DE),
         ("Was steht im Haus an Pflege an?", "de", DUE_DE),
         ("Was ist in Pleje fällig?", "de", DUE_DE),
         ("Welche Wartung ist fällig?", "de", DUE_DE),
-        ("Welche Wartungen stehen diese Woche an?", "de", DUE_DE),
-        ("Welche Pflegeaufgaben sind überfällig?", "de", DUE_DE),
         ("Was muss im Haus gewartet werden?", "de", DUE_DE),
         ("What maintenance is due?", "en", DUE_EN),
-        ("What home maintenance is pending this week?", "en", DUE_EN),
-        ("Which maintenance tasks are overdue?", "en", DUE_EN),
         ("What's due in Pleje?", "en", DUE_EN),
-        ("What is due in Pleje today?", "en", DUE_EN),
         ("What needs servicing in the house?", "en", DUE_EN),
     ],
 )
@@ -86,6 +81,49 @@ async def test_what_is_due(
 ) -> None:
     """Test the question works in many words, and is answered in its language."""
     await setup_entry(hass, aioclient_mock, mock_config_entry)
+    assert await say(hass, text, language) == answer
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "answer"),
+    [
+        ("Was steht heute an der Pflege an?", "de", "Heute fällig: Prüfung."),
+        (
+            "Welche Wartungen stehen diese Woche an?",
+            "de",
+            "Diese Woche fällig: Prüfung und Sieb reinigen (Geschirrspüler).",
+        ),
+        ("Welche Pflegeaufgaben sind überfällig?", "de", "Überfällig: Filter tauschen (Lüftung)."),
+        ("What is due in Pleje today?", "en", "Due today: Prüfung."),
+        (
+            "What home maintenance is pending this week?",
+            "en",
+            "Due this week: Prüfung and Sieb reinigen (Geschirrspüler).",
+        ),
+        ("Which maintenance tasks are overdue?", "en", "Overdue: Filter tauschen (Lüftung)."),
+    ],
+)
+async def test_due_period(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+    text: str,
+    language: str,
+    answer: str,
+) -> None:
+    """Use Pleje's date and stop at Sunday, even if Monday is marked due soon."""
+    today = task(40, "Prüfung", "woche", geraet=None, faellig_am=TODAY_PAYLOAD["heute"])
+    monday = task(41, "Testlauf", "woche", geraet=None, faellig_am="2026-12-28")
+    await setup_entry(
+        hass,
+        aioclient_mock,
+        mock_config_entry,
+        aufgaben={
+            **TASKS_PAYLOAD,
+            "heute": "2026-12-23",
+            "aufgaben": [today, *TASKS_PAYLOAD["aufgaben"], monday],
+        },
+    )
     assert await say(hass, text, language) == answer
 
 
@@ -115,6 +153,11 @@ async def test_nothing_is_due(
     )
     await mock_config_entry.runtime_data.async_refresh()
     assert await say(hass, "Welche Wartung ist fällig?") == "An der Pflege steht gerade nichts an."
+    assert (
+        await say(hass, "Was steht diese Woche an der Pflege an?")
+        == "Bis Sonntag ist keine Wartung fällig."
+    )
+    assert await say(hass, "What maintenance is due today?", "en") == "No maintenance is due today."
 
 
 async def test_many_tasks_are_summed_up(
@@ -330,6 +373,11 @@ async def test_intents(
     codes = intent.IntentResponseErrorCode
     assert await _handle(INTENT_WHAT_IS_DUE) == (DUE_DE, query, None)
     assert await _handle(INTENT_WHAT_IS_DUE, language="en") == (DUE_EN, query, None)
+    assert await _handle(INTENT_WHAT_IS_DUE, {"period": {"value": "overdue"}}) == (
+        "Überfällig: Filter tauschen (Lüftung).",
+        query,
+        None,
+    )
     assert (await _complete("Entkalken"))[1:] == (done, None)
     assert (await _complete("Filter"))[1:] == (done, None)
     assert (await _complete("Rasen mähen"))[1:] == (error, codes.NO_VALID_TARGETS)
@@ -400,3 +448,15 @@ def test_matching(spoken: str, expected: list[int]) -> None:
         )
     ]
     assert [item.id for item in by_speech(tasks, spoken)] == expected
+
+
+async def test_read_only_assist_does_not_attempt_a_write(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, mock_config_entry: MockConfigEntry
+) -> None:
+    """Assist explains how to enable changes without submitting a completion."""
+    await setup_entry(
+        hass, aioclient_mock, mock_config_entry, info={**features(), "bereich": "lesen"}
+    )
+    assert "Änderungen in Pleje" in await say(hass, "Hake Entkalken in Pleje ab")
+    assert "read-only" in await say(hass, "Check off Entkalken in Pleje", "en")
+    assert {call[0] for call in aioclient_mock.mock_calls} == {"GET"}

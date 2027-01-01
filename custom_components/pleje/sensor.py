@@ -2,9 +2,11 @@
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
     SensorStateClass,
@@ -16,14 +18,17 @@ from homeassistant.helpers.typing import StateType
 
 from .const import (
     DUE_STATUSES,
+    KIND_COMPLETED,
     MAX_LISTED_NAMES,
+    SOURCE_SKIPPED,
     STATUS_OVERDUE,
     STATUS_SOON,
 )
 from .coordinator import PlejeConfigEntry, PlejeData
+from .detail_sensor import async_setup_detail_sensors, device_tasks, needs_maintenance
 from .entity import PlejeEntity
 from .helpers import task_label
-from .models import PlejeBattery
+from .models import PlejeBattery, PlejeCompletion, PlejeMaterial, PlejeTask
 
 PARALLEL_UPDATES = 0
 
@@ -32,7 +37,7 @@ PARALLEL_UPDATES = 0
 class PlejeSensorEntityDescription(SensorEntityDescription):
     """Describe a Pleje sensor entity."""
 
-    value_fn: Callable[[PlejeData], StateType]
+    value_fn: Callable[[PlejeData], StateType | date]
     attrs_fn: Callable[[PlejeData], dict[str, Any]]
 
 
@@ -81,9 +86,67 @@ def _next_task_details(data: PlejeData) -> dict[str, Any]:
         "task_id": task.id,
         "device": task.geraet_name,
         "room": task.raum,
-        "due_date": task.faellig_am,
+        "due_date": task.due_date,
         "days_left": task.tage,
     }
+
+
+def _due_today(data: PlejeData) -> list[PlejeTask]:
+    """Return current tasks whose due date is exactly Pleje's day."""
+    return [task for task in data.tasks.aufgaben if task.due_date == data.today.heute]
+
+
+def _completed_today(data: PlejeData) -> list[PlejeCompletion]:
+    """Return completed maintenance, excluding skips and battery changes."""
+    return [
+        item
+        for item in data.completions
+        if item.am == data.today.heute
+        and item.art == KIND_COMPLETED
+        and item.quelle != SOURCE_SKIPPED
+    ]
+
+
+def _next_due_date(data: PlejeData) -> date | None:
+    """Return the earliest known maintenance date from today onward."""
+    tasks = data.tasks.aufgaben
+    dates = [task.due_date for task in tasks if task.due_date is not None]
+    overview_task = data.today.naechste
+    if (
+        overview_task is not None
+        and overview_task.due_date is not None
+        and all(task.id != overview_task.id for task in tasks)
+    ):
+        dates.append(overview_task.due_date)
+    next_due = min((day for day in dates if day >= data.today.heute), default=None)
+    return date.fromisoformat(next_due) if next_due is not None else None
+
+
+def _awaiting_material(item: PlejeMaterial) -> bool:
+    """Return whether an outstanding order covers any of the shortage."""
+    return (
+        bool(item.unterwegs)
+        and item.fehlt_insgesamt is not None
+        and item.fehlt_insgesamt > item.fehlt
+    )
+
+
+def _missing_material(data: PlejeData) -> int | None:
+    """Never infer that a delivery to replenish stock means a present shortage."""
+    total = 0
+    for item in data.material:
+        if item.fehlt_insgesamt is None and item.unterwegs and not item.fehlt:
+            return None
+        if (item.fehlt_insgesamt if item.fehlt_insgesamt is not None else item.fehlt) > 0:
+            total += 1
+    return total
+
+
+def _maintenance_devices(data: PlejeData) -> dict[int, list[PlejeTask]]:
+    """Group the due tasks by device ID."""
+    return device_tasks(
+        task for task in data.tasks.aufgaben if needs_maintenance(task, data.today.heute)
+    )
 
 
 SENSOR_DESCRIPTIONS: tuple[PlejeSensorEntityDescription, ...] = (
@@ -147,6 +210,64 @@ SENSOR_DESCRIPTIONS: tuple[PlejeSensorEntityDescription, ...] = (
             "ordered": data.today.material_unterwegs,
         },
     ),
+    PlejeSensorEntityDescription(
+        key="tasks_due_today",
+        translation_key="tasks_due_today",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: len(_due_today(data)),
+        attrs_fn=lambda data: {
+            "tasks": _names(task_label(task.titel, task.geraet_name) for task in _due_today(data)),
+        },
+    ),
+    PlejeSensorEntityDescription(
+        key="tasks_completed_today",
+        translation_key="tasks_completed_today",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: len(_completed_today(data)),
+        attrs_fn=lambda data: {
+            "tasks": _names(task_label(item.titel, item.geraet) for item in _completed_today(data)),
+        },
+    ),
+    PlejeSensorEntityDescription(
+        key="next_due_date",
+        translation_key="next_due_date",
+        device_class=SensorDeviceClass.DATE,
+        value_fn=_next_due_date,
+        attrs_fn=lambda data: {},
+    ),
+    PlejeSensorEntityDescription(
+        key="missing_material",
+        translation_key="missing_material",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_missing_material,
+        attrs_fn=lambda data: {
+            "to_order": _names(item.name for item in data.material if item.fehlt > 0),
+            "awaiting_delivery": _names(
+                item.name for item in data.material if _awaiting_material(item)
+            ),
+        },
+    ),
+    PlejeSensorEntityDescription(
+        key="pending_deliveries",
+        translation_key="pending_deliveries",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: sum(len(item.unterwegs) for item in data.material),
+        attrs_fn=lambda data: {
+            "material": _names(item.name for item in data.material if item.unterwegs),
+        },
+    ),
+    PlejeSensorEntityDescription(
+        key="devices_needing_maintenance",
+        translation_key="devices_needing_maintenance",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: len(_maintenance_devices(data)),
+        attrs_fn=lambda data: {
+            "devices": _names(
+                tasks[0].geraet_name or str(device_id)
+                for device_id, tasks in _maintenance_devices(data).items()
+            ),
+        },
+    ),
 )
 
 
@@ -159,6 +280,7 @@ async def async_setup_entry(
     async_add_entities(
         PlejeSensorEntity(entry.runtime_data, description) for description in SENSOR_DESCRIPTIONS
     )
+    async_setup_detail_sensors(entry, async_add_entities)
 
 
 class PlejeSensorEntity(PlejeEntity, SensorEntity):
@@ -167,10 +289,12 @@ class PlejeSensorEntity(PlejeEntity, SensorEntity):
     entity_description: PlejeSensorEntityDescription
 
     # Lists of names are for dashboards and notifications, not for the history
-    _unrecorded_attributes = frozenset({"tasks", "batteries", "material"})
+    _unrecorded_attributes = frozenset(
+        {"tasks", "batteries", "material", "to_order", "awaiting_delivery", "devices"}
+    )
 
     @property
-    def native_value(self) -> StateType:
+    def native_value(self) -> StateType | date:
         """Return the sensor value."""
         return self.entity_description.value_fn(self.coordinator.data)
 

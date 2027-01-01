@@ -36,6 +36,8 @@ CONF_CONNECT_STYR: Final = "connect_styr"
 CONF_STYR_ENTRY: Final = "styr_entry"
 
 # Option keys and defaults
+CONF_TASK_SENSORS: Final = "task_sensors"
+CONF_DEVICE_SENSORS: Final = "device_sensors"
 CONF_TODO_HORIZON: Final = "todo_horizon"
 CONF_CALENDAR_DAYS: Final = "calendar_days"
 CONF_POLLING_INTERVAL: Final = "polling_interval"

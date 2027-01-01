@@ -1,7 +1,7 @@
 """Test everything together over real HTTP.
 
 A small server plays Pleje as its API contract describes it. When it is told
-about Home Assistant, it calls the REST API back with the token it was given,
+about Home Assistant, it calls the REST and WebSocket APIs back with the token it was given,
 just like Pleje does. This proves the rights of that token.
 """
 
@@ -209,7 +209,7 @@ async def test_from_setup_to_removal(
     pleje_url: str,
 ) -> None:
     """Test setting up, reading, completing a task, live updates, and cleaning up."""
-    for component in ("homeassistant", "api", "weather"):
+    for component in ("homeassistant", "api", "websocket_api", "weather"):
         assert await async_setup_component(hass, component, {})
     await hass.data[WEATHER_DOMAIN].async_add_entities([FakeWeather()])
     home_assistant = await hass_client_no_auth()
@@ -233,7 +233,7 @@ async def test_from_setup_to_removal(
     assert {name: status for name, (status, _) in pleje.answers.items()} == {
         "config": 200,
         "states": 200,
-        "forecast": 200,
+        "forecast": 401,
         "stream": 401,
         "set_state": 401,
         "fire_event": 401,
@@ -241,7 +241,22 @@ async def test_from_setup_to_removal(
     }
     assert pleje.answers["config"][1]["version"]
     assert "weather.zuhause" in {state["entity_id"] for state in pleje.answers["states"][1]}
-    forecast = pleje.answers["forecast"][1]["service_response"]["weather.zuhause"]["forecast"]
+    # Read-only accounts subscribe to forecasts without calling a service.
+    assert pleje.connected is not None
+    async with asyncio.timeout(5), home_assistant.ws_connect("/api/websocket") as ws:
+        assert (await ws.receive_json())["type"] == "auth_required"
+        await ws.send_json({"type": "auth", "access_token": pleje.connected["schluessel"]})
+        assert (await ws.receive_json())["type"] == "auth_ok"
+        await ws.send_json(
+            {
+                "id": 1,
+                "type": "weather/subscribe_forecast",
+                "entity_id": "weather.zuhause",
+                "forecast_type": "daily",
+            }
+        )
+        assert (await ws.receive_json())["success"]
+        forecast = (await ws.receive_json())["event"]["forecast"]
     assert forecast == [{"datetime": "2026-12-23T00:00:00+01:00", "temperature": 2.0}]
 
     # Complete a task, Pleje reports the change through its event stream

@@ -13,6 +13,8 @@ To use Pleje in automations, on dashboards, and with Assist, also set up the int
 1. Restart Home Assistant once. The app has copied the integration into your configuration folder, and Home Assistant finds it with the next start.
 2. Go to **Settings > Devices & services**. **Pleje** is listed as discovered, and you only have to confirm it.
 
+New integration connections start with read access. To check off tasks or change stock, open **Einstellungen › Schlüssel** in Pleje, select **Freigaben für Home Assistant** under **Home Assistant (App)** and enable **Änderungen in Pleje**. You can share names in completion events, costs and notes separately. Restarting the app keeps your choices. The Supervisor provides the app’s access to Home Assistant independently.
+
 If you manage the integration with the Marketplace, turn off `install_integration` before that.
 
 An update of the app can bring a new version of the integration. Restart Home Assistant once afterward. Until then it keeps using the old one. The log of the app says whether the integration was replaced.

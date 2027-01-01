@@ -1,8 +1,7 @@
 """Connect Pleje with Home Assistant itself and with Styr.
 
 Pleje reads meter values, batteries, and the weather from Home Assistant. It
-gets a user of its own for that, without administrator rights, so the access can
-be revoked at any time and never grants more than reading and using entities.
+gets its own read-only account, which is removed together with the integration.
 """
 
 import logging
@@ -10,9 +9,8 @@ from typing import Any
 
 import probatio as vol
 
-from homeassistant.auth.const import GROUP_ID_USER
+from homeassistant.auth.const import GROUP_ID_READ_ONLY, GROUP_ID_USER
 from homeassistant.config_entries import (
-    SOURCE_HASSIO,
     SOURCE_REAUTH,
     ConfigEntry,
     ConfigEntryState,
@@ -53,7 +51,6 @@ from .const import (
     CONF_CONNECT_STYR,
     CONF_HA_USER_ID,
     CONF_HOME_ASSISTANT_URL,
-    CONF_SLUG,
     CONF_STYR_ENTRY,
     CONNECTION_BROKEN,
     CONNECTION_MANAGED,
@@ -89,7 +86,7 @@ async def async_connect_home_assistant(
 
     The user is removed again if Pleje does not accept the connection.
     """
-    user = await hass.auth.async_create_system_user(HA_USER_NAME, group_ids=[GROUP_ID_USER])
+    user = await hass.auth.async_create_system_user(HA_USER_NAME, group_ids=[GROUP_ID_READ_ONLY])
     connected = False
     try:
         # System users cannot have a token of the long-lived type, but the
@@ -110,6 +107,17 @@ async def async_connect_home_assistant(
         if not connected:
             await hass.auth.async_remove_user(user)
     return user.id
+
+
+async def async_restrict_pleje_user(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Keep the original token when upgrading accounts provisioned by this entry."""
+    if not (user_id := entry.data.get(CONF_HA_USER_ID)):
+        return
+    user = await hass.auth.async_get_user(user_id)
+    if user is None or not user.system_generated or user.name != HA_USER_NAME:
+        return
+    if [group.id for group in user.groups] == [GROUP_ID_USER]:
+        await hass.auth.async_update_user(user, group_ids=[GROUP_ID_READ_ONLY])
 
 
 async def async_remove_home_assistant_user(hass: HomeAssistant, user_id: str) -> None:
@@ -166,7 +174,6 @@ class ConnectStep:
         """Offer everything Pleje has no working connection to."""
         self._hass = hass
         self._client = client
-        self._is_app = is_app
         # A broken connection makes room for a new one
         self._broken = {app for app, state in connections.items() if state == CONNECTION_BROKEN}
         self._offer_home_assistant = connections[APP_HOME_ASSISTANT] not in (
@@ -219,7 +226,7 @@ class ConnectStep:
         """Return the form with everything that is left to connect."""
         fields: dict[vol.Marker, Any] = {}
         if self._offer_home_assistant:
-            fields[vol.Required(CONF_CONNECT_HOME_ASSISTANT, default=True)] = BooleanSelector()
+            fields[vol.Required(CONF_CONNECT_HOME_ASSISTANT, default=False)] = BooleanSelector()
             fields[
                 vol.Optional(
                     CONF_HOME_ASSISTANT_URL,
@@ -227,13 +234,8 @@ class ConnectStep:
                 )
             ] = URL_SELECTOR
         if self._selected_styr is not None:
-            # The Supervisor hostname usually cannot be resolved outside HA.
-            # Keep mixed deployments available after direct access is configured.
-            # Styr discovery stores just the URL and key, without a slug.
             selected = self._selected_styr
-            is_styr_app = selected.source == SOURCE_HASSIO or bool(selected.data.get(CONF_SLUG))
-            same_network = self._is_app == is_styr_app
-            fields[vol.Required(CONF_CONNECT_STYR, default=same_network)] = BooleanSelector()
+            fields[vol.Required(CONF_CONNECT_STYR, default=False)] = BooleanSelector()
             if len(self._styr_entries) > 1:
                 titles = [entry.title for entry in self._styr_entries]
                 fields[vol.Required(CONF_STYR_ENTRY, default=selected.entry_id)] = SelectSelector(

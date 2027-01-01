@@ -117,7 +117,11 @@ class PlejeApiClient:
         return self._base_url
 
     def _headers(self, accept: str = "application/json") -> dict[str, str]:
-        return {"Authorization": f"Bearer {self._api_key}", "Accept": accept}
+        return {
+            "Authorization": f"Bearer {self._api_key}",
+            "Accept": accept,
+            "X-Pleje-Client": "home-assistant",
+        }
 
     @staticmethod
     async def _raise_for_status(response: aiohttp.ClientResponse) -> None:
@@ -185,6 +189,14 @@ class PlejeApiClient:
     async def async_get_today(self) -> PlejeToday:
         """Fetch the overview via GET /api/v1/heute."""
         return await self._request("GET", "/heute", PlejeToday.from_dict)
+
+    async def async_get_devices(self) -> dict[int, str]:
+        """Include active devices even if they have no scheduled task or supply."""
+        return await self._request(
+            "GET",
+            "/geraete",
+            lambda data: {int(item["id"]): str(item["name"]) for item in data["geraete"]},
+        )
 
     async def async_get_tasks(self, statuses: Iterable[str] | None = None) -> PlejeTaskList:
         """Fetch tasks via GET /api/v1/aufgaben, most urgent first."""

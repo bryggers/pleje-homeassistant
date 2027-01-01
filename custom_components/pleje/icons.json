@@ -18,6 +18,12 @@
         "state": {
           "on": "mdi:lan-connect"
         }
+      },
+      "pleje_ha_connected": {
+        "default": "mdi:home-assistant",
+        "state": {
+          "off": "mdi:lan-disconnect"
+        }
       }
     },
     "button": {
@@ -65,6 +71,36 @@
       },
       "material_to_order": {
         "default": "mdi:package-variant-closed-plus"
+      },
+      "tasks_due_today": {
+        "default": "mdi:calendar-today"
+      },
+      "tasks_completed_today": {
+        "default": "mdi:calendar-check"
+      },
+      "next_due_date": {
+        "default": "mdi:calendar-arrow-right"
+      },
+      "missing_material": {
+        "default": "mdi:package-variant-closed-minus"
+      },
+      "pending_deliveries": {
+        "default": "mdi:truck-delivery-outline"
+      },
+      "devices_needing_maintenance": {
+        "default": "mdi:tools"
+      },
+      "task_detail": {
+        "default": "mdi:clipboard-check-outline",
+        "state": {
+          "overdue": "mdi:clipboard-alert-outline"
+        }
+      },
+      "device_detail": {
+        "default": "mdi:wrench-outline",
+        "state": {
+          "overdue": "mdi:wrench-clock"
+        }
       }
     },
     "todo": {
