@@ -114,6 +114,12 @@ def test_every_error_is_translated() -> None:
     }
     assert texts["options"]["error"].keys() == connect_errors
     assert texts["config"]["error"].keys() == connect_errors | {
+        "pair_denied",
+        "pair_expired",
+        "pair_invalid",
+        "pair_pending",
+        "pair_rate_limit",
+        "pair_unsupported",
         "app_cannot_connect",
         "insufficient_scope",
         "not_pleje",

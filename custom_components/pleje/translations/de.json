@@ -3,15 +3,19 @@
     "step": {
       "user": {
         "title": "Mit Pleje verbinden",
-        "description": "Gib die Adresse deines Pleje-Servers und einen Schlüssel ein. Den Schlüssel legst du in Pleje unter Einstellungen › Schlüssel an, dort bei „Darf“ „alles“ wählen.",
+        "description": "Gib die Adresse von Pleje ein. Lass das Schlüsselfeld leer, um die Verbindung in Pleje zu bestätigen.",
         "data": {
           "url": "Adresse (URL)",
           "api_key": "Schlüssel"
         },
         "data_description": {
           "url": "Adresse, unter der Home Assistant Pleje erreicht, zum Beispiel {example_url}",
-          "api_key": "Beginnt mit pleje_. Mit einem Schlüssel für den Bereich „lesen“ kann Home Assistant nur lesen."
+          "api_key": "Alternativ kannst du in Pleje unter Einstellungen › Schlüssel einen Schlüssel anlegen. Wähle bei „Darf“ die Option „alles“."
         }
+      },
+      "pair": {
+        "title": "Verbindung in Pleje bestätigen",
+        "description": "[Pleje öffnen]({url}) und die Zahl mit **{user_code}** vergleichen. Tippe nur bei gleicher Zahl auf **Erlauben**. Gehe dann hier weiter.\n\nÖffnest du Pleje im Browser unter einer anderen Adresse, gib dort unter **Home Assistant** die Zahl ein. Sie gilt fünf Minuten."
       },
       "hassio_confirm": {
         "title": "Pleje-App gefunden",
@@ -74,7 +78,13 @@
       "styr_one_way_no_reason": "Pleje erreicht Styr, aber Styr erreicht Pleje nicht. Prüfe die Adresse von Pleje. Läuft Pleje als App und Styr in Docker, gib in der App einen Port frei und setze origin. Versuche es erneut oder entferne das Häkchen, um fortzufahren.",
       "styr_not_found": "Pleje erreicht Styr nicht unter der Adresse, die Home Assistant benutzt. Nimm das Häkchen weg, um das zu überspringen, und verbinde die beiden stattdessen in Pleje.",
       "styr_conflict": "Pleje ist schon mit einem anderen Styr verbunden. Trenne es zuerst in Pleje, oder nimm das Häkchen weg, um das zu überspringen.",
-      "styr_failed": "Pleje hat die Verbindung mit Styr nicht angenommen. Nimm das Häkchen weg, um das zu überspringen."
+      "styr_failed": "Pleje hat die Verbindung mit Styr nicht angenommen. Nimm das Häkchen weg, um das zu überspringen.",
+      "pair_pending": "Die Bestätigung fehlt noch. Vergleiche die Zahl in Pleje und tippe dort auf „Erlauben“. Gehe dann hier weiter.",
+      "pair_expired": "Die Anfrage ist abgelaufen, wurde abgelehnt oder schon verwendet. Lass das Schlüsselfeld leer, um eine neue Zahl anzufordern.",
+      "pair_denied": "Pleje konnte keinen Schlüssel erstellen. Prüfe deine Berechtigung und die Anzahl der Schlüssel in Pleje.",
+      "pair_rate_limit": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
+      "pair_unsupported": "An dieser Adresse ist keine Bestätigung möglich. Aktualisiere Pleje oder gib einen Schlüssel ein.",
+      "pair_invalid": "Die Antwort von Pleje ist ungültig. Prüfe die Adresse oder gib einen Schlüssel ein."
     },
     "abort": {
       "already_configured": "Dieser Pleje-Server ist schon eingerichtet.",

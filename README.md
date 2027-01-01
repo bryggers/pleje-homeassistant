@@ -43,7 +43,6 @@ Changes in Pleje arrive in Home Assistant right away through a live connection. 
 
 - Home Assistant 2026.12 or newer
 - Pleje 0.2 or newer. If you run it as an app, skip the rest and only confirm the discovered integration.
-- An API key for it, created in Pleje under **Einstellungen › Schlüssel** (settings, keys). Set **Darf** (may) to **alles** (everything, scope `haushalt`). With **nur lesen** (read only, scope `lesen`), every change ends in an error message.
 
 <!-- ha-marketplace:exclude-start -->
 ### Installation
@@ -67,10 +66,13 @@ Copy `custom_components/pleje` into the folder `custom_components` of your Home 
 
 Go to **Settings > Devices & services > Add integration**, and select **Pleje**. If you run Pleje as a Home Assistant app, it is discovered, and you only have to confirm it.
 
-| Field | |
-|---|---|
-| URL | Address at which Home Assistant reaches Pleje, for example `https://pleje.example.net` |
-| API key | Starts with `pleje_` |
+If you already run Pleje on your own server, for example in Docker, you can connect without copying a key.
+
+1. Enter the address Home Assistant uses to reach Pleje, for example `https://pleje.example.net`. Leave **API key** blank.
+2. Open the link in Home Assistant. If you use a different address in your browser, open Pleje there and enter the six-digit number under **Home Assistant**.
+3. Compare the numbers. Only if they match, select **Erlauben** (allow) in Pleje. Then continue in Home Assistant. The number expires after five minutes.
+
+If your version of Pleje does not support approval, update it or enter an API key starting with `pleje_` in step 1. Create it in Pleje under **Einstellungen › Schlüssel** (settings, keys). Set **Darf** (may) to **alles** (everything, scope `haushalt`). With **nur lesen** (read only, scope `lesen`), every change ends in an error message.
 
 #### Connections
 
@@ -225,7 +227,11 @@ Läuft [Vink](https://github.com/bryggers/vink-homeassistant) auf demselben Home
 
 Steht gleich nach der Installation **Update verfügbar**, aber **Aktualisieren** fehlt, starte Home Assistant einmal neu. Öffne **Einstellungen › Apps › Pleje** erneut. Tippe auf **Aktualisieren** und schalte **Backup der letzten Version behalten** ein.
 
-**Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Den Schlüssel dafür legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
+**Mit eigenem Server:** Unter **Einstellungen > Marketplace** auf **Über Link hinzufügen** tippen, `https://github.com/bryggers/pleje-homeassistant` eintragen und **Pleje** installieren. Dann unter **Einstellungen > Geräte & Dienste** die Integration **Pleje** hinzufügen. Gib die Adresse deines Pleje-Servers ein und lass das Schlüsselfeld leer.
+
+Öffne den Link in Home Assistant. Nutzt du im Browser eine andere Adresse, öffne Pleje dort und gib unter **Home Assistant** die sechsstellige Zahl ein. Vergleiche die Zahlen. Tippe nur bei gleicher Zahl in Pleje auf **Erlauben** und gehe dann in Home Assistant weiter. Die Zahl gilt fünf Minuten.
+
+Bei älteren Versionen kannst du stattdessen einen Schlüssel eingeben. Den legst du in Pleje unter **Einstellungen › Schlüssel** an, er muss **alles** dürfen.
 
 **Verbinden:** Bei der Einrichtung kannst du Pleje erlauben, Geräte, Zählerstände, Kalender, Batterien und Wetter aus Home Assistant zu lesen. Dafür entsteht ein eigener Benutzer „Pleje“ ohne Administratorrechte, der mit der Integration wieder verschwindet. Ist auch Styr eingerichtet, lassen sich beide im selben Schritt verbinden. Nachholen kannst du beides über **Konfigurieren**. Fehlende Batterien setzt du dann in Pleje per Tipp auf die Einkaufsliste in Styr, seit 0.2.1 auch Material wie Spülmaschinentabs.
 

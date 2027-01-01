@@ -3,15 +3,19 @@
     "step": {
       "user": {
         "title": "Connect to Pleje",
-        "description": "Enter the address of your Pleje server and an API key. Create the key in Pleje under Einstellungen › Schlüssel (settings, keys), and set \"Darf\" (may) to \"alles\" (everything).",
+        "description": "Enter the address of Pleje. Leave the API key blank to approve the connection in Pleje.",
         "data": {
           "url": "URL",
           "api_key": "API key"
         },
         "data_description": {
           "url": "Address at which Home Assistant reaches Pleje, for example {example_url}",
-          "api_key": "Starts with pleje_. A key with the scope \"lesen\" only allows Home Assistant to read."
+          "api_key": "Alternatively, create a key in Pleje under Einstellungen › Schlüssel. Set “Darf” to “alles”."
         }
+      },
+      "pair": {
+        "title": "Approve the connection in Pleje",
+        "description": "[Open Pleje]({url}) and compare the number with **{user_code}**. Select **Erlauben** (allow) only if the numbers match. Then continue here.\n\nIf you use a different address in your browser, open Pleje there and enter the number under **Home Assistant**. It is valid for five minutes."
       },
       "hassio_confirm": {
         "title": "Pleje app found",
@@ -74,7 +78,13 @@
       "styr_one_way_no_reason": "Pleje can reach Styr, but Styr cannot reach Pleje. Check the Pleje address. If Pleje runs as an app and Styr in Docker, assign a port to the app and set origin. Try again or untick the box to continue.",
       "styr_not_found": "Pleje did not reach Styr at the address Home Assistant uses. Untick the box to skip this, and connect them in Pleje instead.",
       "styr_conflict": "Pleje is already connected to another Styr. Disconnect it in Pleje first, or untick the box to skip this.",
-      "styr_failed": "Pleje did not accept the connection to Styr. Untick the box to skip this."
+      "styr_failed": "Pleje did not accept the connection to Styr. Untick the box to skip this.",
+      "pair_pending": "Still waiting for approval. Compare the number in Pleje and select “Erlauben” (allow), then continue here.",
+      "pair_expired": "The request expired, was declined or has already been used. Leave the API key blank to request a new number.",
+      "pair_denied": "Pleje could not create a key. Check your permissions and the number of keys in Pleje.",
+      "pair_rate_limit": "Too many requests. Wait a little and try again.",
+      "pair_unsupported": "Approval is unavailable at this address. Update Pleje or enter an API key.",
+      "pair_invalid": "Pleje returned an invalid response. Check the address or enter an API key."
     },
     "abort": {
       "already_configured": "This Pleje server is already set up.",
