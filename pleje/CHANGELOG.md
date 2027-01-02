@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.9
+
+Buttons and search are easier to read, especially in dark mode.
+
+- Main buttons stay bold in dark mode and turn grey while waiting.
+- ⌘F and Ctrl+F jump to search, also in sheets. A ring shows where you type.
+- Swipe buttons stay visible when you reach them with the keyboard.
+
 ## 0.5.8
 
 New connections start with read access. Allow changes, names, costs and notes separately in Pleje under **Einstellungen › Schlüssel**. Existing connections keep their permissions.
